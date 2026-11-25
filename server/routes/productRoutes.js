@@ -4,11 +4,28 @@ const Product = require("../models/Product");
 const auth = require("../middleware/auth");
 
 const router = express.Router();
+const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Get all products
+
+// Get all products (supports search, category and price range)
 router.get("/", async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 });
+    const { search, category, minPrice, maxPrice } = req.query;
+    const filter = {};
+
+    if (search) {
+      filter.title = { $regex: escapeRegex(search), $options: "i" };
+    }
+    if (category) {
+      filter.category = { $regex: `^${escapeRegex(category)}$`, $options: "i" };
+    }
+    if (minPrice || maxPrice) {
+      filter.price = {};
+      if (minPrice) filter.price.$gte = Number(minPrice);
+      if (maxPrice) filter.price.$lte = Number(maxPrice);
+    }
+
+    const products = await Product.find(filter).sort({ createdAt: -1 });
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: err.message });
