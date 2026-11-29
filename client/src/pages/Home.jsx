@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 const API = "http://localhost:5001/api/products";
 const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
@@ -55,14 +56,14 @@ export default function Home() {
 
       <div className="grid">
         {products.map((p) => (
-          <div className="card" key={p._id}>
+          <Link to={`/product/${p._id}`} className="card" key={p._id}>
             <div className="image">
               {p.imageUrl ? <img src={p.imageUrl} alt={p.title} /> : <span>No image</span>}
             </div>
             <p className="title">{p.title}</p>
             <p className="price">${p.price}</p>
             <p className="category">{p.category}</p>
-          </div>
+          </Link>
         ))}
       </div>
     </div>
