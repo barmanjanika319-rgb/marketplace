@@ -1,71 +1,39 @@
-import { useEffect, useState } from "react";
+import { Link, Route, Routes } from "react-router-dom";
+import { useAuth } from "./AuthContext";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
 import "./App.css";
 
-const API = "http://localhost:5001/api/products";
-const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
-
 export default function App() {
-  const [products, setProducts] = useState([]);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (search) params.set("search", search);
-    if (category) params.set("category", category);
-
-    setLoading(true);
-    fetch(`${API}?${params}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Server error");
-        return res.json();
-      })
-      .then((data) => {
-        setProducts(data);
-        setError("");
-      })
-      .catch(() => setError("Could not load products. Is the server running?"))
-      .finally(() => setLoading(false));
-  }, [search, category]);
+  const { user, logout } = useAuth();
 
   return (
-    <div className="page">
-      <h1>Fresh finds</h1>
+    <>
+      <nav className="nav">
+        <Link to="/" className="brand">
+          Marketplace
+        </Link>
+        <div className="nav-links">
+          {user ? (
+            <>
+              <span>Hi, {user.name}</span>
+              <button onClick={logout}>Log out</button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">Log in</Link>
+              <Link to="/register">Sign up</Link>
+            </>
+          )}
+        </div>
+      </nav>
 
-      <div className="filters">
-        <input
-          placeholder="Search products..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
-          <option value="">All categories</option>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {error && <p className="error">{error}</p>}
-      {loading && !error && <p>Loading...</p>}
-      {!loading && !error && products.length === 0 && <p>No products found.</p>}
-
-      <div className="grid">
-        {products.map((p) => (
-          <div className="card" key={p._id}>
-            <div className="image">
-              {p.imageUrl ? <img src={p.imageUrl} alt={p.title} /> : <span>No image</span>}
-            </div>
-            <p className="title">{p.title}</p>
-            <p className="price">${p.price}</p>
-            <p className="category">{p.category}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Routes>
+    </>
   );
 }
