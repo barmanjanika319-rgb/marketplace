@@ -4,11 +4,11 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddProduct from "./pages/AddProduct";
-import "./App.css";
 import ProductDetail from "./pages/ProductDetail";
+import "./App.css";
 
 export default function App() {
-  const { user, logout } = useAuth();
+  const { user, mode, toggleMode, logout } = useAuth();
 
   return (
     <>
@@ -19,11 +19,14 @@ export default function App() {
         <div className="nav-links">
           {user ? (
             <>
-              {user.role === "seller" && (
+              {mode === "selling" && (
                 <Link to="/add" className="sell-btn">
                   Sell
                 </Link>
               )}
+              <button className="mode-btn" onClick={toggleMode}>
+                {mode === "selling" ? "Switch to buying" : "Switch to selling"}
+              </button>
               <span>Hi, {user.name}</span>
               <button onClick={logout}>Log out</button>
             </>

@@ -8,7 +8,6 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("buyer");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -17,7 +16,7 @@ export default function Register() {
     setError("");
     setBusy(true);
     try {
-      await register(name, email, password, role);
+      await register(name, email, password);
       navigate("/");
     } catch (err) {
       setError(err.message);
@@ -50,10 +49,6 @@ export default function Register() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <select value={role} onChange={(e) => setRole(e.target.value)}>
-          <option value="buyer">I want to buy</option>
-          <option value="seller">I want to sell</option>
-        </select>
         {error && <p className="error">{error}</p>}
         <button type="submit" disabled={busy}>
           {busy ? "Creating..." : "Sign up"}

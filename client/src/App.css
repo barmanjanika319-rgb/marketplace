@@ -226,3 +226,9 @@ a.card:hover {
   border-color: #c0392b;
   color: #c0392b;
 }
+
+.nav-links button.mode-btn {
+  border-color: #e0245e;
+  color: #e0245e;
+  font-weight: 600;
+}

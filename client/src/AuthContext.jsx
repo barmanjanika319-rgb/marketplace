@@ -12,8 +12,17 @@ function loadSaved() {
   }
 }
 
+function loadMode() {
+  try {
+    return localStorage.getItem("mode") === "selling" ? "selling" : "buying";
+  } catch {
+    return "buying";
+  }
+}
+
 export function AuthProvider({ children }) {
   const [auth, setAuth] = useState(loadSaved);
+  const [mode, setMode] = useState(loadMode);
 
   async function send(path, body) {
     const res = await fetch(`${API}/${path}`, {
@@ -28,19 +37,30 @@ export function AuthProvider({ children }) {
   }
 
   const login = (email, password) => send("login", { email, password });
-  const register = (name, email, password, role) =>
-    send("register", { name, email, password, role });
+  const register = (name, email, password) =>
+    send("register", { name, email, password });
+
   const logout = () => {
     localStorage.removeItem("auth");
+    localStorage.removeItem("mode");
     setAuth(null);
+    setMode("buying");
+  };
+
+  const toggleMode = () => {
+    const next = mode === "selling" ? "buying" : "selling";
+    localStorage.setItem("mode", next);
+    setMode(next);
   };
 
   const value = {
     user: auth ? auth.user : null,
     token: auth ? auth.token : null,
+    mode,
     login,
     register,
     logout,
+    toggleMode,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
