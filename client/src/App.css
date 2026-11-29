@@ -140,3 +140,24 @@
 .auth-form button:disabled {
   opacity: 0.6;
 }
+
+.auth-form textarea {
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.nav-links a.sell-btn {
+  padding: 8px 18px;
+  background: #e0245e;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.nav-links a.sell-btn:hover {
+  background: #c01d50;
+}

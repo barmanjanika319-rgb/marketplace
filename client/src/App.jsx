@@ -3,6 +3,7 @@ import { useAuth } from "./AuthContext";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import AddProduct from "./pages/AddProduct";
 import "./App.css";
 
 export default function App() {
@@ -17,6 +18,11 @@ export default function App() {
         <div className="nav-links">
           {user ? (
             <>
+              {user.role === "seller" && (
+                <Link to="/add" className="sell-btn">
+                  Sell
+                </Link>
+              )}
               <span>Hi, {user.name}</span>
               <button onClick={logout}>Log out</button>
             </>
@@ -33,6 +39,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/add" element={<AddProduct />} />
       </Routes>
     </>
   );
