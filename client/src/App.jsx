@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import Footer from "./Footer";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -11,7 +12,7 @@ export default function App() {
   const { user, mode, toggleMode, logout } = useAuth();
 
   return (
-    <>
+    <div className="app">
       <nav className="nav">
         <Link to="/" className="brand">
           Marketplace
@@ -39,13 +40,17 @@ export default function App() {
         </div>
       </nav>
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/add" element={<AddProduct />} />
-        <Route path="/product/:id" element={<ProductDetail />} />
-      </Routes>
-    </>
+      <main className="main">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/add" element={<AddProduct />} />
+          <Route path="/product/:id" element={<ProductDetail />} />
+        </Routes>
+      </main>
+
+      <Footer />
+    </div>
   );
 }
