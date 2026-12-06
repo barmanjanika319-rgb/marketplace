@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { SERVER, imgSrc } from "../config";
 
-const API = "http://localhost:5001/api/products";
 const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
 
 export default function AddProduct() {
@@ -13,17 +13,41 @@ export default function AddProduct() {
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("Other");
   const [imageUrl, setImageUrl] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   if (!user) return <Navigate to="/login" />;
+
+  async function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    setError("");
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("image", file);
+      const res = await fetch(`${SERVER}/api/upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      setImageUrl(data.imageUrl);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
     setBusy(true);
     try {
-      const res = await fetch(API, {
+      const res = await fetch(`${SERVER}/api/products`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -79,13 +103,22 @@ export default function AddProduct() {
             </option>
           ))}
         </select>
-        <input
-          placeholder="Image link (optional)"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-        />
+
+        <label className="file-label">
+          Photo (JPG, PNG or WEBP, up to 5 MB)
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleFile}
+          />
+        </label>
+        {uploading && <p>Uploading...</p>}
+        {imageUrl && (
+          <img className="preview" src={imgSrc(imageUrl)} alt="Preview" />
+        )}
+
         {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy}>
+        <button type="submit" disabled={busy || uploading}>
           {busy ? "Saving..." : "Add product"}
         </button>
       </form>

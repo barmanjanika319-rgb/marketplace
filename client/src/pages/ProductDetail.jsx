@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
+import { imgSrc } from "../config";
 
 const API = "http://localhost:5001/api/products";
 const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
@@ -147,7 +148,7 @@ export default function ProductDetail() {
       <div className="detail-layout">
         <div className="detail-image">
           {product.imageUrl ? (
-            <img src={product.imageUrl} alt={product.title} />
+            <img src={imgSrc(product.imageUrl)} alt={product.title} />
           ) : (
             <span>No image</span>
           )}
