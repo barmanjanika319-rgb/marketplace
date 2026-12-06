@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import { useCart } from "./CartContext";
 import Footer from "./Footer";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -7,10 +8,12 @@ import Register from "./pages/Register";
 import AddProduct from "./pages/AddProduct";
 import ProductDetail from "./pages/ProductDetail";
 import MyListings from "./pages/MyListings";
+import Cart from "./pages/Cart";
 import "./App.css";
 
 export default function App() {
   const { user, mode, toggleMode, logout } = useAuth();
+  const { items } = useCart();
 
   return (
     <div className="app">
@@ -19,6 +22,7 @@ export default function App() {
           Marketplace
         </Link>
         <div className="nav-links">
+          <Link to="/cart">Cart ({items.length})</Link>
           {user ? (
             <>
               {mode === "selling" && (
@@ -52,6 +56,7 @@ export default function App() {
           <Route path="/add" element={<AddProduct />} />
           <Route path="/my-listings" element={<MyListings />} />
           <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/cart" element={<Cart />} />
         </Routes>
       </main>
 

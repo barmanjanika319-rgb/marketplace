@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
+import AddToCartButton from "../AddToCartButton";
 
 const API = `${SERVER}/api/products`;
 const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
@@ -204,6 +205,7 @@ export default function ProductDetail() {
           <p className="price big">${product.price}</p>
           <p className="category">{product.category}</p>
           <p>{product.description || "No description."}</p>
+          <AddToCartButton product={product} isOwner={isOwner} />
           {error && <p className="error">{error}</p>}
           {isOwner && (
             <div className="actions">
