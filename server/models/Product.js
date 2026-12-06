@@ -8,6 +8,7 @@ const productSchema = new mongoose.Schema(
     category: { type: String, default: "Other" },
     imageUrl: { type: String, default: "" },
     seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    sold: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

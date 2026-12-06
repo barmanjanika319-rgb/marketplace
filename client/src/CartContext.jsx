@@ -39,11 +39,14 @@ export function CartProvider({ children }) {
   };
 
   const remove = (id) => save(items.filter((i) => i._id !== id));
+  const removeMany = (ids) => save(items.filter((i) => !ids.includes(i._id)));
   const clear = () => save([]);
   const total = items.reduce((sum, i) => sum + Number(i.price), 0);
 
   return (
-    <CartContext.Provider value={{ items, add, remove, clear, has, total }}>
+    <CartContext.Provider
+      value={{ items, add, remove, removeMany, clear, has, total }}
+    >
       {children}
     </CartContext.Provider>
   );

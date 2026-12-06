@@ -11,7 +11,7 @@ const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 router.get("/", async (req, res) => {
   try {
     const { search, category, minPrice, maxPrice } = req.query;
-    const filter = {};
+    const filter = { sold: { $ne: true } };
 
     if (search) {
       filter.title = { $regex: escapeRegex(search), $options: "i" };

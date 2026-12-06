@@ -41,7 +41,9 @@ export default function Cart() {
             <span>Total ({items.length} items)</span>
             <strong>${total.toFixed(2)}</strong>
           </div>
-          <p className="category">Checkout comes in the next step.</p>
+          <Link to="/checkout" className="btn">
+            Checkout
+          </Link>
         </>
       )}
     </div>
