@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
 import AddToCartButton from "../AddToCartButton";
+import Reviews from "../Reviews";
 
 const API = `${SERVER}/api/products`;
 const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
@@ -217,6 +218,8 @@ export default function ProductDetail() {
           )}
         </div>
       </div>
+
+      <Reviews productId={product._id} />
     </div>
   );
 }

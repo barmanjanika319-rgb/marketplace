@@ -765,3 +765,120 @@ a.card.sold > .heart {
   font-size: 72px;
   color: #e0245e;
 }
+
+.stars {
+  color: #f5a623;
+  letter-spacing: 2px;
+}
+
+.reviews {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid #ddd;
+}
+
+.review-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.review-form {
+  max-width: 480px;
+  margin-bottom: 20px;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.review {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.review p {
+  margin: 8px 0 0;
+}
+
+.review-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 16px 0 28px;
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  color: #555;
+}
+
+.stat-value {
+  margin: 6px 0 2px;
+  font-size: 28px;
+  font-weight: 700;
+  color: #222;
+}
+
+.chart {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  height: 220px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  width: 100%;
+  max-width: 48px;
+  min-height: 2px;
+  background: #e0245e;
+  border-radius: 6px 6px 0 0;
+}
+
+.bar-value {
+  height: 18px;
+  font-size: 12px;
+  color: #555;
+}
+
+.bar-label {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #555;
+}
