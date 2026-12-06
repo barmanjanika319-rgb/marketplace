@@ -12,6 +12,8 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import SellerOrders from "./pages/SellerOrders";
+import Favorites from "./pages/Favorites";
+import NotFound from "./pages/NotFound";
 import "./App.css";
 
 export default function App() {
@@ -28,6 +30,7 @@ export default function App() {
           <Link to="/cart">Cart ({items.length})</Link>
           {user ? (
             <>
+              <Link to="/favorites">Favorites</Link>
               <Link to="/orders">My orders</Link>
               {mode === "selling" && (
                 <>
@@ -65,6 +68,8 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<Orders />} />
+          <Route path="/favorites" element={<Favorites />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 
