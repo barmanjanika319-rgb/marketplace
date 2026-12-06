@@ -46,7 +46,6 @@ export default function Orders() {
         <div className="order-card" key={order._id}>
           <div className="order-head">
             <span>{new Date(order.createdAt).toLocaleDateString()}</span>
-            <span className="badge">{order.status}</span>
           </div>
           {order.items.map((item) => (
             <div className="cart-item" key={item.product}>
@@ -61,6 +60,7 @@ export default function Orders() {
                 <Link to={`/product/${item.product}`}>{item.title}</Link>
                 <p className="price">${item.price}</p>
               </div>
+              <span className="badge">{item.status || "placed"}</span>
             </div>
           ))}
           <div className="cart-total">

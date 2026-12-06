@@ -11,7 +11,7 @@ const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 router.get("/", async (req, res) => {
   try {
     const { search, category, minPrice, maxPrice } = req.query;
-    const filter = { sold: { $ne: true } };
+    const filter = {};
 
     if (search) {
       filter.title = { $regex: escapeRegex(search), $options: "i" };
@@ -116,6 +116,10 @@ router.delete("/:id", auth, async (req, res) => {
     }
     if (!product.seller || product.seller.toString() !== req.user.id) {
       return res.status(403).json({ error: "You can only delete your own products" });
+    }
+
+    if (product.sold) {
+      return res.status(400).json({ error: "A sold product cannot be deleted" });
     }
 
     await product.deleteOne();

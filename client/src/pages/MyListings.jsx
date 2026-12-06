@@ -76,6 +76,7 @@ export default function MyListings() {
             </Link>
             <p className="price">${p.price}</p>
             <p className="category">{p.category}</p>
+            {p.sold && <span className="badge">Sold</span>}
             <div className="actions">
               <Link to={`/product/${p._id}`} className="btn-small">
                 View / Edit

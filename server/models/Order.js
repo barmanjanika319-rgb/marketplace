@@ -10,11 +10,11 @@ const orderSchema = new mongoose.Schema(
         price: Number,
         imageUrl: String,
         seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+        status: { type: String, default: "placed" },
       },
     ],
     total: { type: Number, required: true },
     shipping: { name: String, phone: String, address: String },
-    status: { type: String, default: "placed" },
   },
   { timestamps: true }
 );

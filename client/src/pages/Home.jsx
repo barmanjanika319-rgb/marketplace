@@ -29,6 +29,10 @@ const STEPS = [
   },
 ];
 
+// Available items first, sold items last (the order inside each group stays the same)
+const soldLast = (list) =>
+  [...list].sort((a, b) => Number(Boolean(a.sold)) - Number(Boolean(b.sold)));
+
 export default function Home() {
   const { user } = useAuth();
   const [products, setProducts] = useState([]);
@@ -61,7 +65,7 @@ export default function Home() {
         return res.json();
       })
       .then((data) => {
-        setProducts(data);
+        setProducts(soldLast(data));
         setError("");
       })
       .catch(() => setError("Could not load products. Is the server running?"))
@@ -142,7 +146,12 @@ export default function Home() {
 
         <div className="grid">
           {products.map((p) => (
-            <Link to={`/product/${p._id}`} className="card" key={p._id}>
+            <Link
+              to={`/product/${p._id}`}
+              className={`card ${p.sold ? "sold" : ""}`}
+              key={p._id}
+            >
+              {p.sold && <span className="sold-badge">Sold out</span>}
               <div className="image">
                 {p.imageUrl ? (
                   <img src={imgSrc(p.imageUrl)} alt={p.title} />

@@ -6,6 +6,8 @@ const auth = require("../middleware/auth");
 
 const router = express.Router();
 
+const STATUSES = ["placed", "shipped", "delivered"];
+
 // Place an order. Prices come from the database, never from the browser.
 router.post("/", auth, async (req, res) => {
   const marked = [];
@@ -33,8 +35,6 @@ router.post("/", auth, async (req, res) => {
     const unavailable = [];
 
     for (const id of ids) {
-      // Marks the product as sold only if it is still available
-      // and does not belong to the buyer
       const product = await Product.findOneAndUpdate(
         { _id: id, sold: { $ne: true }, seller: { $ne: req.user.id } },
         { sold: true },
@@ -83,13 +83,80 @@ router.post("/", auth, async (req, res) => {
   }
 });
 
-// The logged-in user's own orders
+// The logged-in user's own orders (as a buyer)
 router.get("/mine", auth, async (req, res) => {
   try {
     const orders = await Order.find({ buyer: req.user.id }).sort({
       createdAt: -1,
     });
     res.json(orders);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Orders that contain the logged-in user's products (as a seller)
+router.get("/received", auth, async (req, res) => {
+  try {
+    const orders = await Order.find({ "items.seller": req.user.id }).sort({
+      createdAt: -1,
+    });
+
+    const result = orders.map((o) => ({
+      _id: o._id,
+      createdAt: o.createdAt,
+      shipping: o.shipping,
+      items: o.items
+        .filter((i) => String(i.seller) === req.user.id)
+        .map((i) => ({
+          product: i.product,
+          title: i.title,
+          price: i.price,
+          imageUrl: i.imageUrl,
+          status: i.status || "placed",
+        })),
+    }));
+
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// A seller changes the status of their own item in an order
+router.patch("/:orderId/items/:productId/status", auth, async (req, res) => {
+  try {
+    const { orderId, productId } = req.params;
+    const { status } = req.body;
+
+    if (!STATUSES.includes(status)) {
+      return res.status(400).json({ error: "Invalid status" });
+    }
+    if (
+      !mongoose.isValidObjectId(orderId) ||
+      !mongoose.isValidObjectId(productId)
+    ) {
+      return res.status(400).json({ error: "Invalid id" });
+    }
+
+    const order = await Order.findById(orderId);
+    if (!order) {
+      return res.status(404).json({ error: "Order not found" });
+    }
+
+    const item = order.items.find((i) => String(i.product) === productId);
+    if (!item) {
+      return res.status(404).json({ error: "Item not found in this order" });
+    }
+    if (!item.seller || String(item.seller) !== req.user.id) {
+      return res
+        .status(403)
+        .json({ error: "You can only update your own items" });
+    }
+
+    item.status = status;
+    await order.save();
+    res.json({ status });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

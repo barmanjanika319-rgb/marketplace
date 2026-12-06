@@ -11,6 +11,7 @@ import MyListings from "./pages/MyListings";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
+import SellerOrders from "./pages/SellerOrders";
 import "./App.css";
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
               {mode === "selling" && (
                 <>
                   <Link to="/my-listings">My listings</Link>
+                  <Link to="/seller-orders">Orders received</Link>
                   <Link to="/add" className="sell-btn">
                     Sell
                   </Link>
@@ -58,6 +60,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/add" element={<AddProduct />} />
           <Route path="/my-listings" element={<MyListings />} />
+          <Route path="/seller-orders" element={<SellerOrders />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />

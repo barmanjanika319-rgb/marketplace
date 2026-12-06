@@ -5,7 +5,7 @@ export default function AddToCartButton({ product, isOwner }) {
   const { add, has } = useCart();
 
   if (product.sold) {
-    return <p className="badge">Sold</p>;
+    return <p className="badge">Sold out</p>;
   }
 
   if (isOwner) {
