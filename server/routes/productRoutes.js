@@ -4,8 +4,8 @@ const Product = require("../models/Product");
 const auth = require("../middleware/auth");
 
 const router = express.Router();
-const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Get all products (supports search, category and price range)
 router.get("/", async (req, res) => {
@@ -26,6 +26,18 @@ router.get("/", async (req, res) => {
     }
 
     const products = await Product.find(filter).sort({ createdAt: -1 });
+    res.json(products);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get the logged-in user's own products (must stay above "/:id")
+router.get("/mine", auth, async (req, res) => {
+  try {
+    const products = await Product.find({ seller: req.user.id }).sort({
+      createdAt: -1,
+    });
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: err.message });

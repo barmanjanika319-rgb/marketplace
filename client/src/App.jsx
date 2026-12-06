@@ -6,6 +6,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddProduct from "./pages/AddProduct";
 import ProductDetail from "./pages/ProductDetail";
+import MyListings from "./pages/MyListings";
 import "./App.css";
 
 export default function App() {
@@ -21,9 +22,12 @@ export default function App() {
           {user ? (
             <>
               {mode === "selling" && (
-                <Link to="/add" className="sell-btn">
-                  Sell
-                </Link>
+                <>
+                  <Link to="/my-listings">My listings</Link>
+                  <Link to="/add" className="sell-btn">
+                    Sell
+                  </Link>
+                </>
               )}
               <button className="mode-btn" onClick={toggleMode}>
                 {mode === "selling" ? "Switch to buying" : "Switch to selling"}
@@ -46,6 +50,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/add" element={<AddProduct />} />
+          <Route path="/my-listings" element={<MyListings />} />
           <Route path="/product/:id" element={<ProductDetail />} />
         </Routes>
       </main>

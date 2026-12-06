@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
-import { imgSrc } from "../config";
+import { SERVER, imgSrc } from "../config";
 
-const API = "http://localhost:5001/api/products";
+const API = `${SERVER}/api/products`;
 const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
 
 export default function ProductDetail() {
@@ -17,6 +17,7 @@ export default function ProductDetail() {
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({});
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     fetch(`${API}/${id}`)
@@ -41,6 +42,29 @@ export default function ProductDetail() {
     });
     setError("");
     setEditing(true);
+  }
+
+  async function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    setError("");
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("image", file);
+      const res = await fetch(`${SERVER}/api/upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      setForm((f) => ({ ...f, imageUrl: data.imageUrl }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function handleSave(e) {
@@ -89,7 +113,14 @@ export default function ProductDetail() {
     return (e) => setForm({ ...form, [field]: e.target.value });
   }
 
-  if (loading) return <div className="page"><p>Loading...</p></div>;
+  if (loading) {
+    return (
+      <div className="page">
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
   if (!product) {
     return (
       <div className="page">
@@ -125,16 +156,31 @@ export default function ProductDetail() {
               </option>
             ))}
           </select>
-          <input
-            placeholder="Image link (optional)"
-            value={form.imageUrl}
-            onChange={change("imageUrl")}
-          />
+
+          <label className="file-label">
+            Photo (choose a new one to replace it)
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleFile}
+            />
+          </label>
+          {uploading && <p>Uploading...</p>}
+          {form.imageUrl ? (
+            <img className="preview" src={imgSrc(form.imageUrl)} alt="Preview" />
+          ) : (
+            <p>No photo yet.</p>
+          )}
+
           {error && <p className="error">{error}</p>}
-          <button type="submit" disabled={busy}>
+          <button type="submit" disabled={busy || uploading}>
             {busy ? "Saving..." : "Save changes"}
           </button>
-          <button type="button" className="secondary" onClick={() => setEditing(false)}>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => setEditing(false)}
+          >
             Cancel
           </button>
         </form>
