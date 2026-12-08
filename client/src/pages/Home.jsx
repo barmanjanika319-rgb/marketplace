@@ -1,17 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowUpRight, Search, Sparkles } from "lucide-react";
 import { useAuth } from "../AuthContext";
-import { imgSrc } from "../config";
+import { SERVER, imgSrc } from "../config";
 import Reveal from "../Reveal";
+import ProductCard from "../ProductCard";
 
-const API = "http://localhost:5001/api/products";
+const API = `${SERVER}/api/products`;
 
-const CATEGORIES = [
-  { name: "Bags", icon: "👜" },
-  { name: "Clothes", icon: "👕" },
-  { name: "Shoes", icon: "👟" },
-  { name: "Hats", icon: "🧢" },
-  { name: "Other", icon: "✨" },
+const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
+const TILE_CATEGORIES = CATEGORIES.slice(0, 4);
+
+const QUICK = [
+  { label: "Pre-loved leather bags", search: "leather" },
+  { label: "Boots and shoes for winter", search: "boots" },
+  { label: "Cozy sweaters and knitwear", search: "sweater" },
+];
+
+const BRANDS = [
+  { label: "NIKE", term: "Nike" },
+  { label: "PUMA", term: "Puma" },
+  { label: "ADIDAS", term: "Adidas" },
+  { label: "ZARA", term: "Zara" },
+  { label: "UNIQLO", term: "Uniqlo" },
+  { label: "LEVI'S", term: "Levi" },
 ];
 
 const STEPS = [
@@ -35,9 +47,16 @@ const soldLast = (list) =>
 
 export default function Home() {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const category = searchParams.get("category") || "";
+  const setCategory = (c) => setSearchParams(c ? { category: c } : {});
+
   const [products, setProducts] = useState([]);
+  const [all, setAll] = useState([]);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [tab, setTab] = useState("quick");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const productsRef = useRef(null);
@@ -48,15 +67,31 @@ export default function Home() {
     productsRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
-  function pickCategory(name) {
-    setCategory(name);
+  function runSearch(term) {
+    setSearch(term);
     scrollToProducts();
   }
 
+  // When a category is chosen (for example from the header), jump to the list
+  useEffect(() => {
+    if (category) productsRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [category]);
+
+  // All products once: used for the category photos, New arrivals and Just listed
+  useEffect(() => {
+    fetch(API)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setAll(Array.isArray(data) ? data : []))
+      .catch(() => setAll([]));
+  }, []);
+
+  // The filtered list at the bottom
   useEffect(() => {
     const params = new URLSearchParams();
     if (search) params.set("search", search);
     if (category) params.set("category", category);
+    if (minPrice) params.set("minPrice", minPrice);
+    if (maxPrice) params.set("maxPrice", maxPrice);
 
     setLoading(true);
     fetch(`${API}?${params}`)
@@ -70,59 +105,152 @@ export default function Home() {
       })
       .catch(() => setError("Could not load products. Is the server running?"))
       .finally(() => setLoading(false));
-  }, [search, category]);
+  }, [search, category, minPrice, maxPrice]);
+
+  // One photo tile per category, using the newest available product photo
+  const tiles = TILE_CATEGORIES.map((name) => {
+    const withPhoto = all.filter((p) => p.category === name && p.imageUrl);
+    const pick = withPhoto.find((p) => !p.sold) || withPhoto[0];
+    return { name, image: pick ? pick.imageUrl : "" };
+  });
+
+  const newArrivals = all.filter((p) => !p.sold).slice(0, 4);
 
   return (
     <>
-      <section className="hero">
-        <h1>Find your next favorite thing</h1>
-        <p>Buy and sell pre-loved bags, clothes, shoes and more.</p>
-        <form
-          className="hero-search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            scrollToProducts();
-          }}
+      <section className="hero-video">
+        <video
+          className="hero-bg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
         >
-          <input
-            placeholder="Search for anything..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <button type="submit" className="btn">
-            Search
-          </button>
-        </form>
-        <div className="hero-actions">
-          <button className="btn outline" onClick={scrollToProducts}>
-            Browse items
-          </button>
-          <Link to={sellLink} className="btn outline">
-            Start selling
-          </Link>
+          <source src="/hero.mp4" type="video/mp4" />
+        </video>
+        <div className="hero-overlay" />
+
+        <div className="hero-inner">
+          <h1>Find your next favorite thing</h1>
+
+          <div className="glass">
+            <form
+              className="hero-search-bar"
+              onSubmit={(e) => {
+                e.preventDefault();
+                scrollToProducts();
+              }}
+            >
+              <input
+                placeholder="Search for bags, shoes, sweaters..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+              <button type="submit" aria-label="Search">
+                <Search size={20} />
+              </button>
+            </form>
+
+            <div className="glass-tabs">
+              <button
+                type="button"
+                className={tab === "quick" ? "on" : ""}
+                onClick={() => setTab("quick")}
+              >
+                <Search size={16} /> Quick search
+              </button>
+              <button
+                type="button"
+                className={tab === "new" ? "on" : ""}
+                onClick={() => setTab("new")}
+              >
+                <Sparkles size={16} /> Just listed
+              </button>
+            </div>
+
+            <ul className="suggestions">
+              {tab === "quick" &&
+                QUICK.map((q) => (
+                  <li key={q.label}>
+                    <button type="button" onClick={() => runSearch(q.search)}>
+                      <span>{q.label}</span>
+                      <ArrowUpRight size={18} />
+                    </button>
+                  </li>
+                ))}
+
+              {tab === "new" &&
+                newArrivals.slice(0, 3).map((p) => (
+                  <li key={p._id}>
+                    <Link to={`/product/${p._id}`}>
+                      <span>{p.title}</span>
+                      <ArrowUpRight size={18} />
+                    </Link>
+                  </li>
+                ))}
+
+              {tab === "new" && newArrivals.length === 0 && (
+                <li className="empty">No new listings yet.</li>
+              )}
+            </ul>
+          </div>
+
+          <div className="brand-row">
+            <span>Popular brands:</span>
+            {BRANDS.map((b) => (
+              <button
+                key={b.label}
+                type="button"
+                className="brand-word"
+                onClick={() => runSearch(b.term)}
+              >
+                {b.label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
       <Reveal>
         <section className="section">
-          <h2>Shop by category</h2>
-          <div className="cat-grid">
-            {CATEGORIES.map((c) => (
-              <button
-                key={c.name}
-                className="cat-tile"
-                onClick={() => pickCategory(c.name)}
+          <div className="cat-photo-grid">
+            {tiles.map((t) => (
+              <Link
+                key={t.name}
+                to={`/?category=${t.name}`}
+                className="cat-photo"
               >
-                <span className="cat-icon">{c.icon}</span>
-                {c.name}
-              </button>
+                {t.image && <img src={imgSrc(t.image)} alt="" />}
+                <div className="cat-photo-text">
+                  <strong>{t.name.toUpperCase()}</strong>
+                  <span>SHOP NOW →</span>
+                </div>
+              </Link>
             ))}
           </div>
         </section>
       </Reveal>
 
+      {newArrivals.length > 0 && (
+        <Reveal>
+          <section className="section">
+            <div className="section-head">
+              <h2>NEW ARRIVALS</h2>
+              <p>Fresh finds, just listed by our sellers.</p>
+            </div>
+            <div className="grid four">
+              {newArrivals.map((p) => (
+                <ProductCard key={p._id} p={p} />
+              ))}
+            </div>
+          </section>
+        </Reveal>
+      )}
+
       <section className="section" ref={productsRef}>
-        <h2>Fresh finds</h2>
+        <h2>All items</h2>
 
         <div className="filters">
           <input
@@ -133,11 +261,27 @@ export default function Home() {
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
             <option value="">All categories</option>
             {CATEGORIES.map((c) => (
-              <option key={c.name} value={c.name}>
-                {c.name}
+              <option key={c} value={c}>
+                {c}
               </option>
             ))}
           </select>
+          <input
+            className="price-input"
+            type="number"
+            min="0"
+            placeholder="Min $"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+          />
+          <input
+            className="price-input"
+            type="number"
+            min="0"
+            placeholder="Max $"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+          />
         </div>
 
         {error && <p className="error">{error}</p>}
@@ -146,23 +290,7 @@ export default function Home() {
 
         <div className="grid">
           {products.map((p) => (
-            <Link
-              to={`/product/${p._id}`}
-              className={`card ${p.sold ? "sold" : ""}`}
-              key={p._id}
-            >
-              {p.sold && <span className="sold-badge">Sold out</span>}
-              <div className="image">
-                {p.imageUrl ? (
-                  <img src={imgSrc(p.imageUrl)} alt={p.title} />
-                ) : (
-                  <span>No image</span>
-                )}
-              </div>
-              <p className="title">{p.title}</p>
-              <p className="price">${p.price}</p>
-              <p className="category">{p.category}</p>
-            </Link>
+            <ProductCard key={p._id} p={p} />
           ))}
         </div>
       </section>

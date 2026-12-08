@@ -1,6 +1,6 @@
-import { Link, Route, Routes } from "react-router-dom";
-import { useAuth } from "./AuthContext";
-import { useCart } from "./CartContext";
+import { Route, Routes } from "react-router-dom";
+import Navbar from "./Navbar";
+import CategoryBar from "./CategoryBar";
 import Footer from "./Footer";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -18,45 +18,12 @@ import NotFound from "./pages/NotFound";
 import "./App.css";
 
 export default function App() {
-  const { user, mode, toggleMode, logout } = useAuth();
-  const { items } = useCart();
-
   return (
     <div className="app">
-      <nav className="nav">
-        <Link to="/" className="brand">
-          Marketplace
-        </Link>
-        <div className="nav-links">
-          <Link to="/cart">Cart ({items.length})</Link>
-          {user ? (
-            <>
-              <Link to="/favorites">Favorites</Link>
-              <Link to="/orders">My orders</Link>
-              {mode === "selling" && (
-                <>
-                  <Link to="/dashboard">Dashboard</Link>
-                  <Link to="/my-listings">My listings</Link>
-                  <Link to="/seller-orders">Orders received</Link>
-                  <Link to="/add" className="sell-btn">
-                    Sell
-                  </Link>
-                </>
-              )}
-              <button className="mode-btn" onClick={toggleMode}>
-                {mode === "selling" ? "Switch to buying" : "Switch to selling"}
-              </button>
-              <span>Hi, {user.name}</span>
-              <button onClick={logout}>Log out</button>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Log in</Link>
-              <Link to="/register">Sign up</Link>
-            </>
-          )}
-        </div>
-      </nav>
+      <header className="site-header">
+        <Navbar />
+        <CategoryBar />
+      </header>
 
       <main className="main">
         <Routes>
