@@ -1,29 +1,28 @@
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-
-const ITEMS = [
-  { label: "All", value: "" },
-  { label: "Bags", value: "Bags" },
-  { label: "Clothes", value: "Clothes" },
-  { label: "Shoes", value: "Shoes" },
-  { label: "Hats", value: "Hats" },
-  { label: "Other", value: "Other" },
-];
+import { CATEGORIES } from "./categories";
 
 export default function CategoryBar() {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
-  const current = pathname === "/" ? params.get("category") || "" : null;
+  const onHome = pathname === "/";
+  const category = params.get("category") || "";
+  const audience = params.get("audience") || "";
+
+  const allActive = onHome && !category && !audience;
 
   return (
     <div className="category-bar">
       <div className="category-bar-inner">
-        {ITEMS.map((i) => (
+        <Link to="/" className={`cat-link ${allActive ? "active" : ""}`}>
+          All
+        </Link>
+        {CATEGORIES.map((name) => (
           <Link
-            key={i.label}
-            to={i.value ? `/?category=${i.value}` : "/"}
-            className={`cat-link ${current === i.value ? "active" : ""}`}
+            key={name}
+            to={`/?category=${encodeURIComponent(name)}`}
+            className={`cat-link ${onHome && category === name ? "active" : ""}`}
           >
-            {i.label}
+            {name}
           </Link>
         ))}
       </div>

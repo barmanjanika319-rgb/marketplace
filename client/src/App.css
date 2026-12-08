@@ -1579,3 +1579,95 @@ body {
     font-size: 14px;
   }
 }
+
+/* Photo tiles: the picture stays clean, a glass panel slides up on hover */
+.cat-photo::after {
+  display: none;
+}
+
+.cat-glass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 18px;
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+  color: #111;
+  transform: translateY(101%);
+  transition: transform 0.35s ease;
+}
+
+.cat-photo:hover .cat-glass,
+.cat-photo:focus-visible .cat-glass {
+  transform: translateY(0);
+}
+
+.cat-glass strong {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.cat-glass .glass-line {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cat-glass .glass-meta {
+  font-size: 12px;
+  color: #333;
+}
+
+.cat-glass em {
+  margin-top: 4px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Phones and tablets have no hover, so the panel stays visible there */
+@media (hover: none) {
+  .cat-glass {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-glass {
+    transition: none;
+  }
+}
+
+/* The "All items" tile is a button, so remove the default button look */
+button.cat-photo {
+  width: 100%;
+  padding: 0;
+  border: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* A tile with no photo yet shows its name softly in the middle */
+.cat-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9a918a;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}

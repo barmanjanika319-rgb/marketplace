@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
 
-const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
+import { AUDIENCES, CATEGORIES } from "../categories";
 
 export default function AddProduct() {
   const { user, token } = useAuth();
@@ -12,6 +12,7 @@ export default function AddProduct() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [category, setCategory] = useState("Other");
+  const [audience, setAudience] = useState("Unisex");
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -58,6 +59,7 @@ export default function AddProduct() {
           description,
           price: Number(price),
           category,
+          audience,
           imageUrl,
         }),
       });
@@ -100,6 +102,13 @@ export default function AddProduct() {
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
               {c}
+            </option>
+          ))}
+        </select>
+        <select value={audience} onChange={(e) => setAudience(e.target.value)}>
+          {AUDIENCES.map((a) => (
+            <option key={a} value={a}>
+              {a}
             </option>
           ))}
         </select>

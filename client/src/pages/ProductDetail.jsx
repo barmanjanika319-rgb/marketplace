@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
+import { AUDIENCES, CATEGORIES } from "../categories";
 import AddToCartButton from "../AddToCartButton";
 import Reviews from "../Reviews";
 
 const API = `${SERVER}/api/products`;
-const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -40,6 +40,7 @@ export default function ProductDetail() {
       description: product.description || "",
       price: product.price,
       category: product.category,
+      audience: product.audience || "Unisex",
       imageUrl: product.imageUrl || "",
     });
     setError("");
@@ -158,6 +159,13 @@ export default function ProductDetail() {
               </option>
             ))}
           </select>
+          <select value={form.audience} onChange={change("audience")}>
+            {AUDIENCES.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
 
           <label className="file-label">
             Photo (choose a new one to replace it)
@@ -204,7 +212,9 @@ export default function ProductDetail() {
         <div className="detail-info">
           <h1>{product.title}</h1>
           <p className="price big">${product.price}</p>
-          <p className="category">{product.category}</p>
+          <p className="category">
+            {product.category} · {product.audience || "Unisex"}
+          </p>
           <p>{product.description || "No description."}</p>
           <AddToCartButton product={product} isOwner={isOwner} />
           {error && <p className="error">{error}</p>}

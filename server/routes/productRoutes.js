@@ -7,10 +7,10 @@ const router = express.Router();
 
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Get all products (supports search, category and price range)
+// Get all products (supports search, category, audience and price range)
 router.get("/", async (req, res) => {
   try {
-    const { search, category, minPrice, maxPrice } = req.query;
+    const { search, category, audience, minPrice, maxPrice } = req.query;
     const filter = {};
 
     if (search) {
@@ -18,6 +18,17 @@ router.get("/", async (req, res) => {
     }
     if (category) {
       filter.category = { $regex: `^${escapeRegex(category)}$`, $options: "i" };
+    }
+    if (audience) {
+      if (String(audience).toLowerCase() === "unisex") {
+        // Older products have no audience saved, so they count as unisex
+        filter.$or = [{ audience: "Unisex" }, { audience: { $exists: false } }];
+      } else {
+        filter.audience = {
+          $regex: `^${escapeRegex(audience)}$`,
+          $options: "i",
+        };
+      }
     }
     if (minPrice || maxPrice) {
       filter.price = {};
@@ -63,12 +74,13 @@ router.get("/:id", async (req, res) => {
 // Add a product (login required)
 router.post("/", auth, async (req, res) => {
   try {
-    const { title, description, price, category, imageUrl } = req.body;
+    const { title, description, price, category, audience, imageUrl } = req.body;
     const product = await Product.create({
       title,
       description,
       price,
       category,
+      audience,
       imageUrl,
       seller: req.user.id,
     });
@@ -92,7 +104,14 @@ router.put("/:id", auth, async (req, res) => {
       return res.status(403).json({ error: "You can only edit your own products" });
     }
 
-    const fields = ["title", "description", "price", "category", "imageUrl"];
+    const fields = [
+      "title",
+      "description",
+      "price",
+      "category",
+      "audience",
+      "imageUrl",
+    ];
     fields.forEach((f) => {
       if (req.body[f] !== undefined) product[f] = req.body[f];
     });
@@ -117,7 +136,6 @@ router.delete("/:id", auth, async (req, res) => {
     if (!product.seller || product.seller.toString() !== req.user.id) {
       return res.status(403).json({ error: "You can only delete your own products" });
     }
-
     if (product.sold) {
       return res.status(400).json({ error: "A sold product cannot be deleted" });
     }

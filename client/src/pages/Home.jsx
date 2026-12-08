@@ -3,13 +3,13 @@ import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Search, Sparkles } from "lucide-react";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
+import { AUDIENCES, CATEGORIES } from "../categories";
 import Reveal from "../Reveal";
 import ProductCard from "../ProductCard";
 
 const API = `${SERVER}/api/products`;
 
-const CATEGORIES = ["Bags", "Clothes", "Shoes", "Hats", "Other"];
-const TILE_CATEGORIES = CATEGORIES.slice(0, 4);
+const TILE_AUDIENCES = ["Women", "Men", "Kids"];
 
 const QUICK = [
   { label: "Pre-loved leather bags", search: "leather" },
@@ -49,7 +49,14 @@ export default function Home() {
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const category = searchParams.get("category") || "";
-  const setCategory = (c) => setSearchParams(c ? { category: c } : {});
+  const audience = searchParams.get("audience") || "";
+
+  function setParam(key, value) {
+    const next = new URLSearchParams(searchParams);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setSearchParams(next);
+  }
 
   const [products, setProducts] = useState([]);
   const [all, setAll] = useState([]);
@@ -72,12 +79,23 @@ export default function Home() {
     scrollToProducts();
   }
 
-  // When a category is chosen (for example from the header), jump to the list
-  useEffect(() => {
-    if (category) productsRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [category]);
+  // The "All items" tile clears every filter and shows everything
+  function showEverything() {
+    setSearchParams({});
+    setSearch("");
+    setMinPrice("");
+    setMaxPrice("");
+    scrollToProducts();
+  }
 
-  // All products once: used for the category photos, New arrivals and Just listed
+  // When a group or category is chosen (tile, header list), jump to the list
+  useEffect(() => {
+    if (category || audience) {
+      productsRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [category, audience]);
+
+  // All products once: used for the photo tiles, New arrivals and Just listed
   useEffect(() => {
     fetch(API)
       .then((res) => (res.ok ? res.json() : []))
@@ -90,6 +108,7 @@ export default function Home() {
     const params = new URLSearchParams();
     if (search) params.set("search", search);
     if (category) params.set("category", category);
+    if (audience) params.set("audience", audience);
     if (minPrice) params.set("minPrice", minPrice);
     if (maxPrice) params.set("maxPrice", maxPrice);
 
@@ -105,16 +124,25 @@ export default function Home() {
       })
       .catch(() => setError("Could not load products. Is the server running?"))
       .finally(() => setLoading(false));
-  }, [search, category, minPrice, maxPrice]);
+  }, [search, category, audience, minPrice, maxPrice]);
 
-  // One photo tile per category, using the newest available product photo
-  const tiles = TILE_CATEGORIES.map((name) => {
-    const withPhoto = all.filter((p) => p.category === name && p.imageUrl);
+  // One photo tile per group: the newest available product that has a photo
+  const tiles = TILE_AUDIENCES.map((name) => {
+    const mine = all.filter((p) => (p.audience || "Unisex") === name);
+    const withPhoto = mine.filter((p) => p.imageUrl);
     const pick = withPhoto.find((p) => !p.sold) || withPhoto[0];
-    return { name, image: pick ? pick.imageUrl : "" };
+    return {
+      name,
+      image: pick ? pick.imageUrl : "",
+      title: pick ? pick.title : "",
+      price: pick ? pick.price : null,
+      count: mine.filter((p) => !p.sold).length,
+    };
   });
 
-  const newArrivals = all.filter((p) => !p.sold).slice(0, 4);
+  const available = all.filter((p) => !p.sold);
+  const allPhoto = available.find((p) => p.imageUrl) || all.find((p) => p.imageUrl);
+  const newArrivals = available.slice(0, 4);
 
   return (
     <>
@@ -219,16 +247,43 @@ export default function Home() {
             {tiles.map((t) => (
               <Link
                 key={t.name}
-                to={`/?category=${t.name}`}
+                to={`/?audience=${t.name}`}
                 className="cat-photo"
               >
-                {t.image && <img src={imgSrc(t.image)} alt="" />}
-                <div className="cat-photo-text">
+                {t.image ? (
+                  <img src={imgSrc(t.image)} alt="" />
+                ) : (
+                  <span className="cat-empty">{t.name}</span>
+                )}
+                <div className="cat-glass">
                   <strong>{t.name.toUpperCase()}</strong>
-                  <span>SHOP NOW →</span>
+                  <span className="glass-line">
+                    {t.title ? `${t.title} · $${t.price}` : "No items yet"}
+                  </span>
+                  <span className="glass-meta">
+                    {t.count} {t.count === 1 ? "item" : "items"} available
+                  </span>
+                  <em>SHOP NOW →</em>
                 </div>
               </Link>
             ))}
+
+            <button type="button" className="cat-photo" onClick={showEverything}>
+              {allPhoto ? (
+                <img src={imgSrc(allPhoto.imageUrl)} alt="" />
+              ) : (
+                <span className="cat-empty">All items</span>
+              )}
+              <div className="cat-glass">
+                <strong>ALL ITEMS</strong>
+                <span className="glass-line">Everything in one place</span>
+                <span className="glass-meta">
+                  {available.length} {available.length === 1 ? "item" : "items"}{" "}
+                  available
+                </span>
+                <em>SHOP NOW →</em>
+              </div>
+            </button>
           </div>
         </section>
       </Reveal>
@@ -258,7 +313,21 @@ export default function Home() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+          <select
+            value={audience}
+            onChange={(e) => setParam("audience", e.target.value)}
+          >
+            <option value="">Everyone</option>
+            {AUDIENCES.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+          <select
+            value={category}
+            onChange={(e) => setParam("category", e.target.value)}
+          >
             <option value="">All categories</option>
             {CATEGORIES.map((c) => (
               <option key={c} value={c}>

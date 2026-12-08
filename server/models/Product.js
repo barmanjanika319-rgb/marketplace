@@ -6,6 +6,11 @@ const productSchema = new mongoose.Schema(
     description: { type: String, default: "" },
     price: { type: Number, required: true },
     category: { type: String, default: "Other" },
+    audience: {
+      type: String,
+      enum: ["Women", "Men", "Kids", "Unisex"],
+      default: "Unisex",
+    },
     imageUrl: { type: String, default: "" },
     seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     sold: { type: Boolean, default: false },
