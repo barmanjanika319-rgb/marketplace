@@ -1671,3 +1671,384 @@ button.cat-photo {
   letter-spacing: 2px;
   text-transform: uppercase;
 }
+
+/* Seller dashboard */
+.dash-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.dash-head h1 {
+  margin: 0 0 4px;
+}
+
+.dash-head p {
+  margin: 0;
+  color: #666;
+}
+
+.dash-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dash-link {
+  padding: 9px 16px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dash-link:hover {
+  background: #f6f1ee;
+}
+
+.dash-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dash-stat {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  animation: fadeUp 0.5s ease both;
+}
+
+.dash-stat:nth-child(2) {
+  animation-delay: 0.07s;
+}
+
+.dash-stat:nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+.dash-stat:nth-child(4) {
+  animation-delay: 0.21s;
+}
+
+.dash-icon {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+.tone-pink {
+  background: #ffe3ec;
+  color: #e0245e;
+}
+
+.tone-blue {
+  background: #e3f0ff;
+  color: #2563eb;
+}
+
+.tone-green {
+  background: #e3f7ec;
+  color: #1e8a4c;
+}
+
+.tone-amber {
+  background: #fff3d6;
+  color: #c77d0a;
+}
+
+.dash-label {
+  font-size: 13px;
+  color: #666;
+}
+
+.dash-value {
+  margin: 2px 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: #222;
+}
+
+.dash-note {
+  font-size: 12px;
+  color: #888;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dash-panel {
+  padding: 20px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.dash-panel h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.dash-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  height: 240px;
+}
+
+.dash-bar-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.dash-bar-value {
+  height: 18px;
+  font-size: 12px;
+  color: #666;
+}
+
+.dash-bar-wrap {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.dash-bar {
+  width: 100%;
+  max-width: 52px;
+  min-height: 3px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, #f0507f, #e0245e);
+  transform-origin: bottom;
+  animation: grow 0.7s ease both;
+}
+
+.dash-bar-label {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #666;
+}
+
+.status-row {
+  margin-bottom: 18px;
+}
+
+.status-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.status-top span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.status-track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #f1ece8;
+}
+
+.status-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #e0245e;
+  animation: fillIn 0.8s ease both;
+}
+
+.status-fill.shipped {
+  background: #2563eb;
+}
+
+.status-fill.delivered {
+  background: #1e8a4c;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #f0ebe7;
+}
+
+.recent-item:first-child {
+  border-top: none;
+}
+
+.recent-thumb {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eee;
+  font-size: 10px;
+  color: #888;
+}
+
+.recent-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.recent-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-info a {
+  display: block;
+  overflow: hidden;
+  color: #222;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.recent-info span {
+  font-size: 12px;
+  color: #888;
+}
+
+.recent-price {
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* You may also like */
+.related-wrap {
+  padding-top: 0;
+}
+
+.related {
+  margin-top: 8px;
+  padding-top: 24px;
+  border-top: 1px solid #ddd;
+}
+
+.related h2 {
+  margin: 0 0 16px;
+}
+
+/* Light animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes fillIn {
+  from {
+    width: 0;
+  }
+}
+
+.page {
+  animation: fadeUp 0.4s ease both;
+}
+
+.heart.active {
+  animation: pop 0.3s ease;
+}
+
+.btn,
+.sell-cta,
+.dash-link {
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.btn:active,
+.sell-cta:active,
+.dash-link:active {
+  transform: scale(0.97);
+}
+
+.card .image {
+  transition: box-shadow 0.25s ease;
+}
+
+a.card:hover .image {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Anyone who prefers less motion gets none of it */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

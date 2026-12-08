@@ -6,7 +6,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddProduct from "./pages/AddProduct";
-import ProductDetail from "./pages/ProductDetail";
+import ProductPage from "./pages/ProductPage";
 import MyListings from "./pages/MyListings";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
@@ -34,7 +34,7 @@ export default function App() {
           <Route path="/dashboard" element={<SellerDashboard />} />
           <Route path="/my-listings" element={<MyListings />} />
           <Route path="/seller-orders" element={<SellerOrders />} />
-          <Route path="/product/:id" element={<ProductDetail />} />
+          <Route path="/product/:id" element={<ProductPage />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/orders" element={<Orders />} />

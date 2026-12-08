@@ -19,6 +19,7 @@ router.get("/seller", auth, async (req, res) => {
     let revenue = 0;
     const status = { placed: 0, shipped: 0, delivered: 0 };
     const monthly = {};
+    const recent = [];
 
     for (const order of orders) {
       for (const item of order.items) {
@@ -29,8 +30,18 @@ router.get("/seller", auth, async (req, res) => {
         status[s] = (status[s] || 0) + 1;
         const key = order.createdAt.toISOString().slice(0, 7);
         monthly[key] = (monthly[key] || 0) + item.price;
+        recent.push({
+          product: item.product,
+          title: item.title,
+          price: item.price,
+          imageUrl: item.imageUrl,
+          status: s,
+          createdAt: order.createdAt,
+        });
       }
     }
+
+    recent.sort((a, b) => b.createdAt - a.createdAt);
 
     // Last 6 months, oldest first
     const months = [];
@@ -62,6 +73,7 @@ router.get("/seller", auth, async (req, res) => {
       soldListings,
       status,
       months,
+      recent: recent.slice(0, 5),
       rating: { average, count: reviewCount },
     });
   } catch (err) {
