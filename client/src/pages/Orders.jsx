@@ -59,6 +59,7 @@ export default function Orders() {
               <div className="cart-info">
                 <Link to={`/product/${item.product}`}>{item.title}</Link>
                 <p className="price">${item.price}</p>
+                {item.color && <p className="category">Color: {item.color}</p>}
               </div>
               <span className="badge">{item.status || "placed"}</span>
             </div>

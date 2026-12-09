@@ -59,8 +59,8 @@ export default function Navbar() {
   return (
     <div className="topbar">
       <Link to="/" className="logo">
-        <ShoppingBag size={24} />
-        <span>Marketplace</span>
+        <img src="/Meguri.svg" alt="" width="100" height="60" />
+        {/* <span>Meguri</span> */}
       </Link>
 
       <div className="top-actions">

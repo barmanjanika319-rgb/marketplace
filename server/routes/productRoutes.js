@@ -74,13 +74,26 @@ router.get("/:id", async (req, res) => {
 // Add a product (login required)
 router.post("/", auth, async (req, res) => {
   try {
-    const { title, description, price, category, audience, imageUrl } = req.body;
+    const {
+      title,
+      description,
+      price,
+      category,
+      audience,
+      condition,
+      size,
+      color,
+      imageUrl,
+    } = req.body;
     const product = await Product.create({
       title,
       description,
       price,
       category,
       audience,
+      condition,
+      size,
+      color,
       imageUrl,
       seller: req.user.id,
     });
@@ -110,6 +123,9 @@ router.put("/:id", auth, async (req, res) => {
       "price",
       "category",
       "audience",
+      "condition",
+      "size",
+      "color",
       "imageUrl",
     ];
     fields.forEach((f) => {

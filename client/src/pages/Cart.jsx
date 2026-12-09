@@ -29,6 +29,7 @@ export default function Cart() {
                 <div className="cart-info">
                   <Link to={`/product/${item._id}`}>{item.title}</Link>
                   <p className="price">${item.price}</p>
+                  {item.color && <p className="category">Color: {item.color}</p>}
                 </div>
                 <button className="link-btn" onClick={() => remove(item._id)}>
                   Remove

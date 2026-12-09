@@ -11,6 +11,14 @@ const productSchema = new mongoose.Schema(
       enum: ["Women", "Men", "Kids", "Unisex"],
       default: "Unisex",
     },
+    condition: {
+      type: String,
+      enum: ["New", "Like new", "Good", "Fair"],
+      default: "Good",
+    },
+    size: { type: String, default: "", trim: true, maxlength: 40 },
+    // Several colors are kept as one text, separated by commas: "Black, White, Red"
+    color: { type: String, default: "", trim: true, maxlength: 200 },
     imageUrl: { type: String, default: "" },
     seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     sold: { type: Boolean, default: false },

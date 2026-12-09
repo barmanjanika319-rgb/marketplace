@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="footer">
       <div className="footer-inner">
         <div>
-          <p className="footer-brand">Marketplace</p>
+          <p className="footer-brand">Meguri</p>
           <p>Buy and sell pre-loved finds. A full-stack portfolio project.</p>
         </div>
         <div>

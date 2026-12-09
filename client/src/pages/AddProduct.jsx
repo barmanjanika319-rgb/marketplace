@@ -2,23 +2,32 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
-
-import { AUDIENCES, CATEGORIES } from "../categories";
+import {
+  AUDIENCES,
+  CATEGORIES,
+  CONDITIONS,
+  SIZE_SUGGESTIONS,
+} from "../categories";
+import ColorPicker, { splitColors } from "../ColorPicker";
 
 export default function AddProduct() {
   const { user, token } = useAuth();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
-  const [category, setCategory] = useState("Other");
+  const [category, setCategory] = useState("Clothes");
   const [audience, setAudience] = useState("Unisex");
+  const [condition, setCondition] = useState("Good");
+  const [size, setSize] = useState("");
+  const [color, setColor] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   if (!user) return <Navigate to="/login" />;
+
+  const isClothes = category === "Clothes";
 
   async function handleFile(e) {
     const file = e.target.files[0];
@@ -56,10 +65,12 @@ export default function AddProduct() {
         },
         body: JSON.stringify({
           title,
-          description,
           price: Number(price),
           category,
           audience,
+          condition,
+          size: isClothes ? size.trim() : "",
+          color: isClothes ? splitColors(color).join(", ") : "",
           imageUrl,
         }),
       });
@@ -83,12 +94,6 @@ export default function AddProduct() {
           onChange={(e) => setTitle(e.target.value)}
           required
         />
-        <textarea
-          placeholder="Description (optional)"
-          rows={3}
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
         <input
           type="number"
           min="0"
@@ -98,20 +103,61 @@ export default function AddProduct() {
           onChange={(e) => setPrice(e.target.value)}
           required
         />
-        <select value={category} onChange={(e) => setCategory(e.target.value)}>
-          {CATEGORIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select value={audience} onChange={(e) => setAudience(e.target.value)}>
-          {AUDIENCES.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
+
+        <label className="file-label">
+          Category
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="file-label">
+          Who is it for?
+          <select value={audience} onChange={(e) => setAudience(e.target.value)}>
+            {AUDIENCES.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="file-label">
+          Condition
+          <select value={condition} onChange={(e) => setCondition(e.target.value)}>
+            {CONDITIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {isClothes && (
+          <>
+            <label className="file-label">
+              Size
+              <input
+                list="size-options"
+                maxLength={40}
+                placeholder="Pick or type a size, e.g. M"
+                value={size}
+                onChange={(e) => setSize(e.target.value)}
+              />
+            </label>
+            <datalist id="size-options">
+              {SIZE_SUGGESTIONS.map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+
+            <ColorPicker value={color} onChange={setColor} />
+          </>
+        )}
 
         <label className="file-label">
           Photo (JPG, PNG or WEBP, up to 5 MB)

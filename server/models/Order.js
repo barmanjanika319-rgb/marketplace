@@ -9,6 +9,7 @@ const orderSchema = new mongoose.Schema(
         title: String,
         price: Number,
         imageUrl: String,
+        color: { type: String, default: "" },
         seller: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
         status: { type: String, default: "placed" },
       },

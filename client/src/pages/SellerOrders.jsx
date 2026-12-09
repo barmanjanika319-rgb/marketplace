@@ -88,6 +88,7 @@ export default function SellerOrders() {
               <div className="cart-info">
                 <Link to={`/product/${item.product}`}>{item.title}</Link>
                 <p className="price">${item.price}</p>
+                {item.color && <p className="category">Color: {item.color}</p>}
               </div>
               <select
                 className="status-select"

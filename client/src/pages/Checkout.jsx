@@ -39,6 +39,7 @@ export default function Checkout() {
         },
         body: JSON.stringify({
           productIds: items.map((i) => i._id),
+          colors: Object.fromEntries(items.map((i) => [i._id, i.color || ""])),
           shipping: { name, phone, address },
         }),
       });

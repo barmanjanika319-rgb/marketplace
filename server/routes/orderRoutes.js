@@ -8,11 +8,21 @@ const router = express.Router();
 
 const STATUSES = ["placed", "shipped", "delivered"];
 
+const splitColors = (value) =>
+  String(value || "")
+    .split(",")
+    .map((c) => c.trim())
+    .filter(Boolean);
+
 // Place an order. Prices come from the database, never from the browser.
 router.post("/", auth, async (req, res) => {
   const marked = [];
   try {
     const { productIds, shipping } = req.body;
+    const colors =
+      req.body.colors && typeof req.body.colors === "object"
+        ? req.body.colors
+        : {};
 
     if (!Array.isArray(productIds) || productIds.length === 0) {
       return res.status(400).json({ error: "Your cart is empty" });
@@ -29,6 +39,31 @@ router.post("/", auth, async (req, res) => {
       return res
         .status(400)
         .json({ error: "Name, phone and address are required" });
+    }
+
+    // Work out the chosen color of every item before anything is marked as sold
+    const chosen = {};
+    const found = await Product.find({ _id: { $in: ids } }).select(
+      "title color category"
+    );
+    for (const p of found) {
+      const options = p.category === "Clothes" ? splitColors(p.color) : [];
+      const pick = String(colors[String(p._id)] || "")
+        .trim()
+        .toLowerCase();
+      if (options.length === 0) {
+        chosen[String(p._id)] = "";
+      } else if (options.length === 1) {
+        chosen[String(p._id)] = options[0];
+      } else {
+        const match = options.find((o) => o.toLowerCase() === pick);
+        if (!match) {
+          return res
+            .status(400)
+            .json({ error: `Please choose a color for "${p.title}"` });
+        }
+        chosen[String(p._id)] = match;
+      }
     }
 
     const items = [];
@@ -48,6 +83,7 @@ router.post("/", auth, async (req, res) => {
           price: product.price,
           imageUrl: product.imageUrl,
           seller: product.seller,
+          color: chosen[String(product._id)] || "",
         });
       } else {
         unavailable.push(id);
@@ -114,6 +150,7 @@ router.get("/received", auth, async (req, res) => {
           price: i.price,
           imageUrl: i.imageUrl,
           status: i.status || "placed",
+          color: i.color || "",
         })),
     }));
 

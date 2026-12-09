@@ -2,8 +2,14 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
-import { AUDIENCES, CATEGORIES } from "../categories";
+import {
+  AUDIENCES,
+  CATEGORIES,
+  CONDITIONS,
+  SIZE_SUGGESTIONS,
+} from "../categories";
 import AddToCartButton from "../AddToCartButton";
+import ColorPicker, { ColorDot, splitColors } from "../ColorPicker";
 import Reviews from "../Reviews";
 
 const API = `${SERVER}/api/products`;
@@ -37,10 +43,12 @@ export default function ProductDetail() {
   function startEdit() {
     setForm({
       title: product.title,
-      description: product.description || "",
       price: product.price,
       category: product.category,
       audience: product.audience || "Unisex",
+      condition: product.condition || "Good",
+      size: product.size || "",
+      color: product.color || "",
       imageUrl: product.imageUrl || "",
     });
     setError("");
@@ -75,13 +83,19 @@ export default function ProductDetail() {
     setError("");
     setBusy(true);
     try {
+      const clothes = form.category === "Clothes";
       const res = await fetch(`${API}/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ ...form, price: Number(form.price) }),
+        body: JSON.stringify({
+          ...form,
+          price: Number(form.price),
+          size: clothes ? String(form.size).trim() : "",
+          color: clothes ? splitColors(form.color).join(", ") : "",
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not save");
@@ -134,16 +148,12 @@ export default function ProductDetail() {
   }
 
   if (editing) {
+    const clothes = form.category === "Clothes";
     return (
       <div className="page narrow">
         <h1>Edit product</h1>
         <form className="auth-form" onSubmit={handleSave}>
           <input value={form.title} onChange={change("title")} required />
-          <textarea
-            rows={3}
-            value={form.description}
-            onChange={change("description")}
-          />
           <input
             type="number"
             min="0"
@@ -152,20 +162,64 @@ export default function ProductDetail() {
             onChange={change("price")}
             required
           />
-          <select value={form.category} onChange={change("category")}>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <select value={form.audience} onChange={change("audience")}>
-            {AUDIENCES.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+
+          <label className="file-label">
+            Category
+            <select value={form.category} onChange={change("category")}>
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="file-label">
+            Who is it for?
+            <select value={form.audience} onChange={change("audience")}>
+              {AUDIENCES.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="file-label">
+            Condition
+            <select value={form.condition} onChange={change("condition")}>
+              {CONDITIONS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {clothes && (
+            <>
+              <label className="file-label">
+                Size
+                <input
+                  list="size-options"
+                  maxLength={40}
+                  placeholder="Pick or type a size, e.g. M"
+                  value={form.size}
+                  onChange={change("size")}
+                />
+              </label>
+              <datalist id="size-options">
+                {SIZE_SUGGESTIONS.map((s) => (
+                  <option key={s} value={s} />
+                ))}
+              </datalist>
+
+              <ColorPicker
+                value={form.color}
+                onChange={(v) => setForm((f) => ({ ...f, color: v }))}
+              />
+            </>
+          )}
 
           <label className="file-label">
             Photo (choose a new one to replace it)
@@ -198,6 +252,11 @@ export default function ProductDetail() {
     );
   }
 
+  const isClothes = product.category === "Clothes";
+  const showSize = isClothes && product.size;
+  const colorList = isClothes ? splitColors(product.color) : [];
+  const showColor = colorList.length > 0;
+
   return (
     <div className="page detail">
       <Link to="/">&larr; Back to products</Link>
@@ -215,7 +274,31 @@ export default function ProductDetail() {
           <p className="category">
             {product.category} · {product.audience || "Unisex"}
           </p>
-          <p>{product.description || "No description."}</p>
+
+          {(showSize || showColor) && (
+            <div className="spec-chips">
+              {showSize && (
+                <div className="spec">
+                  <span>Size</span>
+                  <span className="spec-value">{product.size}</span>
+                </div>
+              )}
+              {showColor && (
+                <div className="spec">
+                  <span>{colorList.length > 1 ? "Colors" : "Color"}</span>
+                  <span className="spec-value">
+                    {colorList.map((c) => (
+                      <span className="spec-color" key={c}>
+                        <ColorDot color={c} />
+                        {c}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
           <AddToCartButton product={product} isOwner={isOwner} />
           {error && <p className="error">{error}</p>}
           {isOwner && (
@@ -227,6 +310,71 @@ export default function ProductDetail() {
             </div>
           )}
         </div>
+      </div>
+
+      <div className="info-sections">
+        <details className="info-box" open>
+          <summary>About this product</summary>
+          <dl className="about-list">
+            <div>
+              <dt>Category</dt>
+              <dd>{product.category}</dd>
+            </div>
+            <div>
+              <dt>For</dt>
+              <dd>{product.audience || "Unisex"}</dd>
+            </div>
+            <div>
+              <dt>Condition</dt>
+              <dd>{product.condition || "Good"}</dd>
+            </div>
+            {showSize && (
+              <div>
+                <dt>Size</dt>
+                <dd>{product.size}</dd>
+              </div>
+            )}
+            {showColor && (
+              <div>
+                <dt>{colorList.length > 1 ? "Colors" : "Color"}</dt>
+                <dd>{colorList.join(", ")}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Listed on</dt>
+              <dd>{new Date(product.createdAt).toLocaleDateString()}</dd>
+            </div>
+          </dl>
+          {product.description && (
+            <p className="about-note">{product.description}</p>
+          )}
+        </details>
+
+        <details className="info-box">
+          <summary>Terms and conditions</summary>
+          <ul>
+            <li>
+              Items are pre-loved unless the condition says New. Please check the
+              photo, size and condition before you buy.
+            </li>
+            <li>
+              Size and color are entered by the seller, and colors can look
+              different on your screen.
+            </li>
+            <li>
+              Payment is pay on delivery. This is a demo project, so no real
+              payment is taken.
+            </li>
+            <li>
+              If an item is not as described, contact the seller as soon as you
+              receive it.
+            </li>
+            <li>An item that has been sold cannot be bought again.</li>
+          </ul>
+          <p className="terms-note">
+            These are sample terms for a demo project.
+          </p>
+        </details>
       </div>
 
       <Reviews productId={product._id} />

@@ -2814,3 +2814,264 @@ textarea:focus {
     grid-column: auto;
   }
 }
+
+/* Size and color chips */
+.spec-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+
+.spec {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 90px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line, #e7e7ee);
+}
+
+.spec > span:first-child {
+  font-size: 12px;
+  color: var(--muted, #6e6e7a);
+}
+
+.spec-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+/* About this product and Terms boxes */
+.info-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.info-box {
+  padding: 4px 22px;
+  background: #fff;
+  border-radius: 20px;
+}
+
+.info-box summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  font-size: 17px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.info-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.info-box summary::after {
+  content: "+";
+  font-size: 22px;
+  color: var(--muted, #6e6e7a);
+}
+
+.info-box[open] summary::after {
+  content: "\2013";
+}
+
+.about-list {
+  margin: 0 0 16px;
+}
+
+.about-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line, #e7e7ee);
+}
+
+.about-list dt {
+  color: var(--muted, #6e6e7a);
+}
+
+.about-list dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+.about-note {
+  margin: 0 0 16px;
+  color: #444;
+}
+
+.info-box ul {
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: #444;
+}
+
+.info-box li + li {
+  margin-top: 8px;
+}
+
+.terms-note {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--muted, #6e6e7a);
+}
+
+/* Color picker for sellers */
+.color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.picker-label {
+  font-size: 14px;
+  color: #555;
+}
+
+.chip-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.chip-box:focus-within {
+  outline: 2px solid var(--lime);
+  border-color: var(--ink);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 12px;
+  border-radius: 999px;
+  background: var(--lime-soft);
+  font-size: 14px;
+}
+
+.color-picker .chip button {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.color-picker .chip button:hover {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.color-picker .chip-box input {
+  flex: 1;
+  min-width: 140px;
+  padding: 6px 4px;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.suggest-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.color-picker .suggest-row button {
+  padding: 5px 12px;
+  border: 1px dashed #bbb;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.color-picker .suggest-row button:hover {
+  background: var(--lime-soft);
+}
+
+/* Color choice for buyers */
+.cart-block {
+  margin-top: 20px;
+}
+
+.cart-block .cart-action {
+  margin-top: 0;
+}
+
+.color-pick {
+  margin-bottom: 14px;
+}
+
+.color-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.color-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 1.5px solid #d6d6df;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.color-opt:hover {
+  border-color: var(--ink);
+}
+
+.color-opt.on {
+  border-color: var(--ink);
+  background: var(--lime-soft);
+  box-shadow: 0 0 0 2px var(--lime);
+}
+
+.spec-value {
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+
+.spec-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
