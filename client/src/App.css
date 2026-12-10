@@ -3075,3 +3075,21 @@ textarea:focus {
   align-items: center;
   gap: 6px;
 }
+
+/* Seller dashboard: smaller text */
+.seller-main {
+  font-size: 14px;
+}
+
+.seller-main h1 {
+  font-size: 22px;
+}
+
+.seller-main h2 {
+  font-size: 17px;
+}
+
+.dash-link {
+  font-size: 13px;
+  padding: 7px 14px;
+}

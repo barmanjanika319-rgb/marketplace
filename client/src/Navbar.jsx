@@ -59,7 +59,7 @@ export default function Navbar() {
   return (
     <div className="topbar">
       <Link to="/" className="logo">
-        <img src="/Meguri.png" alt="" width="170" height="60" />
+        <img src="/Meguri.png" alt="" width="120" height="42" />
         {/* <span>Meguri</span> */}
       </Link>
 
