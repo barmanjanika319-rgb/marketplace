@@ -1,33 +1,23 @@
 const express = require("express");
 const multer = require("multer");
-const path = require("path");
-const fs = require("fs");
+const cloudinary = require("cloudinary").v2;
 const auth = require("../middleware/auth");
 
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, "..", "uploads");
-fs.mkdirSync(uploadDir, { recursive: true });
-
-const EXT = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-};
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const name = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    cb(null, name + EXT[file.mimetype]);
-  },
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    if (EXT[file.mimetype]) return cb(null, true);
+    if (ALLOWED.includes(file.mimetype)) return cb(null, true);
     cb(new Error("Only JPG, PNG or WEBP images are allowed"));
   },
 });
@@ -36,7 +26,18 @@ router.post("/", auth, (req, res) => {
   upload.single("image")(req, res, (err) => {
     if (err) return res.status(400).json({ error: err.message });
     if (!req.file) return res.status(400).json({ error: "No image uploaded" });
-    res.status(201).json({ imageUrl: `/uploads/${req.file.filename}` });
+
+    const stream = cloudinary.uploader.upload_stream(
+      { folder: "marketplace" },
+      (error, result) => {
+        if (error) {
+          console.error("Cloudinary error:", error.message);
+          return res.status(500).json({ error: "Image upload failed" });
+        }
+        res.status(201).json({ imageUrl: result.secure_url });
+      }
+    );
+    stream.end(req.file.buffer);
   });
 });
 
