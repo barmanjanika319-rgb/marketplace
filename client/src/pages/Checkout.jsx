@@ -40,6 +40,7 @@ export default function Checkout() {
         body: JSON.stringify({
           productIds: items.map((i) => i._id),
           colors: Object.fromEntries(items.map((i) => [i._id, i.color || ""])),
+          sizes: Object.fromEntries(items.map((i) => [i._id, i.size || ""])),
           shipping: { name, phone, address },
         }),
       });
@@ -94,7 +95,11 @@ export default function Checkout() {
           <h3>Order summary</h3>
           {items.map((item) => (
             <div className="summary-row" key={item._id}>
-              <span>{item.title}</span>
+              <span>
+                {item.title}
+                {item.color ? ` · ${item.color}` : ""}
+                {item.size ? ` · ${item.size}` : ""}
+              </span>
               <span>${item.price}</span>
             </div>
           ))}

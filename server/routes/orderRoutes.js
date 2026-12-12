@@ -14,6 +14,12 @@ const splitColors = (value) =>
     .map((c) => c.trim())
     .filter(Boolean);
 
+const splitSizes = (value) =>
+  String(value || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
 // Undo the stock changes made so far (used when an order fails half way)
 const rollback = async (marked) => {
   for (const m of marked) {
@@ -41,6 +47,10 @@ router.post("/", auth, async (req, res) => {
       req.body.colors && typeof req.body.colors === "object"
         ? req.body.colors
         : {};
+    const sizes =
+      req.body.sizes && typeof req.body.sizes === "object"
+        ? req.body.sizes
+        : {};
 
     if (!Array.isArray(productIds) || productIds.length === 0) {
       return res.status(400).json({ error: "Your cart is empty" });
@@ -59,17 +69,19 @@ router.post("/", auth, async (req, res) => {
         .json({ error: "Name, phone and address are required" });
     }
 
-    // Work out the chosen color of every item before any stock is changed
+    // Work out the chosen color and size of every item before any stock is changed
     const chosen = {};
+    const chosenSize = {};
     const usesVariants = {};
     const found = await Product.find({ _id: { $in: ids } }).select(
-      "title color category variants"
+      "title color size category variants"
     );
     for (const p of found) {
       const key = String(p._id);
       const hasVariants = p.variants && p.variants.length > 0;
       usesVariants[key] = hasVariants;
 
+      // Color
       let options;
       if (hasVariants) {
         options = p.variants.map((v) => v.color);
@@ -92,6 +104,26 @@ router.post("/", auth, async (req, res) => {
             .json({ error: `Please choose a color for "${p.title}"` });
         }
         chosen[key] = match;
+      }
+
+      // Size: must be one of the sizes the seller listed
+      const sizeOptions =
+        p.category === "Clothes" ? splitSizes(p.size) : [];
+      const sizePick = String(sizes[key] || "")
+        .trim()
+        .toLowerCase();
+      if (sizeOptions.length === 0) {
+        chosenSize[key] = "";
+      } else if (sizeOptions.length === 1) {
+        chosenSize[key] = sizeOptions[0];
+      } else {
+        const sizeMatch = sizeOptions.find((o) => o.toLowerCase() === sizePick);
+        if (!sizeMatch) {
+          return res
+            .status(400)
+            .json({ error: `Please choose a size for "${p.title}"` });
+        }
+        chosenSize[key] = sizeMatch;
       }
     }
 
@@ -146,6 +178,7 @@ router.post("/", auth, async (req, res) => {
           imageUrl: (variant && variant.image) || product.imageUrl,
           seller: product.seller,
           color: chosen[String(product._id)] || "",
+          size: chosenSize[String(product._id)] || "",
         });
       } else {
         unavailable.push(id);
@@ -210,6 +243,7 @@ router.get("/received", auth, async (req, res) => {
           imageUrl: i.imageUrl,
           status: i.status || "placed",
           color: i.color || "",
+          size: i.size || "",
         })),
     }));
 
