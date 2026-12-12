@@ -3,20 +3,21 @@ import { Link } from "react-router-dom";
 import { useCart } from "./CartContext";
 import HeartButton from "./HeartButton";
 import { splitColors } from "./ColorPicker";
+import { splitSizes } from "./SizePicker";
 import { toneColor } from "./colorTone";
 
 // The chosen color is owned by the product page (color + onColorChange),
 // so the thumbnails and the swatches always stay in sync.
-// Anything passed as children is shown between the colors and the buy button.
+// The chosen size only matters here, so it is kept inside this component.
 export default function AddToCartButton({
   product,
   isOwner,
   color = "",
   onColorChange,
-  children,
 }) {
   const { add, items } = useCart();
   const [warn, setWarn] = useState(false);
+  const [sizeWarn, setSizeWarn] = useState(false);
 
   // Old products have only a color text, so each color counts as 1 in stock
   let variantList = [];
@@ -29,6 +30,12 @@ export default function AddToCartButton({
     }));
   }
 
+  const sizeOptions =
+    product.category === "Clothes" ? splitSizes(product.size) : [];
+  const [size, setSize] = useState(
+    sizeOptions.length === 1 ? sizeOptions[0] : ""
+  );
+
   const inStock = variantList.filter((v) => v.quantity > 0);
   const needsPick = inStock.length > 1;
   const single = inStock.length === 1 ? inStock[0].color : "";
@@ -36,15 +43,17 @@ export default function AddToCartButton({
   const pickedVariant = variantList.find((v) => v.color === picked);
 
   const inCart = items.find((i) => i._id === product._id);
-  const canPick =
-    variantList.length > 1 && !product.sold && !isOwner && !inCart;
+  const canBuy = !product.sold && !isOwner && !inCart;
+  const canPick = variantList.length > 1 && canBuy;
+  const canPickSize = sizeOptions.length > 1 && canBuy;
 
   function handleAdd() {
-    if (needsPick && !picked) {
-      setWarn(true);
-      return;
-    }
-    add(product, picked);
+    const colorMissing = needsPick && !picked;
+    const sizeMissing = sizeOptions.length > 1 && !size;
+    setWarn(colorMissing);
+    setSizeWarn(sizeMissing);
+    if (colorMissing || sizeMissing) return;
+    add(product, picked, size);
   }
 
   function choose(c) {
@@ -60,7 +69,11 @@ export default function AddToCartButton({
   } else if (inCart) {
     main = (
       <>
-        <span>Added to cart{inCart.color ? ` · ${inCart.color}` : ""}</span>
+        <span>
+          Added to cart
+          {inCart.color ? ` · ${inCart.color}` : ""}
+          {inCart.size ? ` · ${inCart.size}` : ""}
+        </span>
         <Link to="/cart" className="btn outline">
           View cart
         </Link>
@@ -112,7 +125,36 @@ export default function AddToCartButton({
         </div>
       )}
 
-      {children}
+      {sizeOptions.length > 0 && (
+        <div className="pd-group">
+          <span className="pd-label">
+            Size{canPickSize && size ? ` · ${size}` : ""}
+          </span>
+          <div className="pd-sizes">
+            {sizeOptions.map((s) =>
+              canPickSize ? (
+                <button
+                  type="button"
+                  key={s}
+                  className={`pd-sizebtn ${size === s ? "on" : ""}`}
+                  aria-pressed={size === s}
+                  onClick={() => {
+                    setSize(s);
+                    setSizeWarn(false);
+                  }}
+                >
+                  {s}
+                </button>
+              ) : (
+                <span className="pd-size" key={s}>
+                  {s}
+                </span>
+              )
+            )}
+          </div>
+          {sizeWarn && <p className="error">Please choose a size first.</p>}
+        </div>
+      )}
 
       <div className="pd-buy">
         {main}

@@ -3,14 +3,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Palette, Sparkles, Wallet } from "lucide-react";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
-import {
-  AUDIENCES,
-  CATEGORIES,
-  CONDITIONS,
-  SIZE_SUGGESTIONS,
-} from "../categories";
+import { AUDIENCES, CATEGORIES, CONDITIONS } from "../categories";
 import AddToCartButton from "../AddToCartButton";
 import { splitColors } from "../ColorPicker";
+import SizePicker, { splitSizes } from "../SizePicker";
 import VariantEditor from "../VariantEditor";
 import Reviews from "../Reviews";
 import "../ProductDetail.css";
@@ -118,7 +114,7 @@ export default function ProductDetail() {
           category: form.category,
           audience: form.audience,
           condition: form.condition,
-          size: clothes ? String(form.size).trim() : "",
+          size: clothes ? splitSizes(form.size).join(", ") : "",
           color: cleanVariants.map((v) => v.color).join(", "),
           variants: cleanVariants,
           imageUrl: form.imageUrl,
@@ -226,22 +222,10 @@ export default function ProductDetail() {
 
           {clothes && (
             <>
-              <label className="file-label">
-                Size
-                <input
-                  list="size-options"
-                  maxLength={40}
-                  placeholder="Pick or type a size, e.g. M"
-                  value={form.size}
-                  onChange={change("size")}
-                />
-              </label>
-              <datalist id="size-options">
-                {SIZE_SUGGESTIONS.map((s) => (
-                  <option key={s} value={s} />
-                ))}
-              </datalist>
-
+              <SizePicker
+                value={form.size}
+                onChange={(v) => setForm((f) => ({ ...f, size: v }))}
+              />
               <VariantEditor
                 value={form.variants}
                 onChange={(v) => setForm((f) => ({ ...f, variants: v }))}
@@ -281,7 +265,8 @@ export default function ProductDetail() {
   }
 
   const isClothes = product.category === "Clothes";
-  const showSize = isClothes && product.size;
+  const sizeList = isClothes ? splitSizes(product.size) : [];
+  const showSize = sizeList.length > 0;
   const variantList = isClothes ? getVariants(product) : [];
   const showColor = variantList.length > 0;
 
@@ -361,14 +346,7 @@ export default function ProductDetail() {
             isOwner={isOwner}
             color={activeColor}
             onColorChange={setActiveColor}
-          >
-            {showSize && (
-              <div className="pd-group">
-                <span className="pd-label">Size</span>
-                <span className="pd-size">{product.size}</span>
-              </div>
-            )}
-          </AddToCartButton>
+          />
 
           {isOwner && showColor && (
             <p className="pd-stock">
@@ -437,8 +415,8 @@ export default function ProductDetail() {
             </div>
             {showSize && (
               <div>
-                <dt>Size</dt>
-                <dd>{product.size}</dd>
+                <dt>{sizeList.length > 1 ? "Sizes" : "Size"}</dt>
+                <dd>{sizeList.join(", ")}</dd>
               </div>
             )}
             {showColor && (

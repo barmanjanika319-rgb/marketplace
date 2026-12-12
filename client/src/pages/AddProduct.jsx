@@ -2,13 +2,9 @@ import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
-import {
-  AUDIENCES,
-  CATEGORIES,
-  CONDITIONS,
-  SIZE_SUGGESTIONS,
-} from "../categories";
+import { AUDIENCES, CATEGORIES, CONDITIONS } from "../categories";
 import VariantEditor from "../VariantEditor";
+import SizePicker, { splitSizes } from "../SizePicker";
 
 export default function AddProduct() {
   const { user, token } = useAuth();
@@ -76,7 +72,7 @@ export default function AddProduct() {
           category,
           audience,
           condition,
-          size: isClothes ? size.trim() : "",
+          size: isClothes ? splitSizes(size).join(", ") : "",
           color: cleanVariants.map((v) => v.color).join(", "),
           variants: cleanVariants,
           imageUrl,
@@ -147,22 +143,7 @@ export default function AddProduct() {
 
         {isClothes && (
           <>
-            <label className="file-label">
-              Size
-              <input
-                list="size-options"
-                maxLength={40}
-                placeholder="Pick or type a size, e.g. M"
-                value={size}
-                onChange={(e) => setSize(e.target.value)}
-              />
-            </label>
-            <datalist id="size-options">
-              {SIZE_SUGGESTIONS.map((s) => (
-                <option key={s} value={s} />
-              ))}
-            </datalist>
-
+            <SizePicker value={size} onChange={setSize} />
             <VariantEditor value={variants} onChange={setVariants} />
           </>
         )}

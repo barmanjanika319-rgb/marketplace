@@ -25,7 +25,7 @@ export function CartProvider({ children }) {
 
   const has = (id) => items.some((i) => i._id === id);
 
-  const add = (product, color = "") => {
+  const add = (product, color = "", size = "") => {
     if (has(product._id)) return;
     save([
       ...items,
@@ -35,6 +35,7 @@ export function CartProvider({ children }) {
         price: product.price,
         imageUrl: product.imageUrl || "",
         color,
+        size,
       },
     ]);
   };
