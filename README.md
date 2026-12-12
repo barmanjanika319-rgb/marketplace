@@ -1,78 +1,100 @@
-# Marketplace
+# Meguri
 
-A full-stack online marketplace inspired by Mercari, built with the MERN stack. Users can sign up, list items for sale, browse and search products, and manage their own listings.
+Meguri is a marketplace for pre-loved fashion. One account can both buy and sell. Sellers list items with several colors and sizes, and buyers pick a color and size, add to cart and check out.
+
+**Live demo:** https://marketplace-self-omega.vercel.app
+**API:** https://marketplace-api-s2rt.onrender.com
+
+> The API runs on a free plan, so the first request after a quiet period can take a little while to wake up.
 
 ## Features
 
-- Sign up and log in with JWT authentication (passwords hashed with bcrypt)
-- One account for both buying and selling, with a buying/selling mode switch
-- Browse products, with search by title and filter by category
-- Product detail page
-- Sellers can add products, and edit or delete only their own products (enforced on the server)
+- Browse and search by name, category, audience (Women, Men, Kids, Unisex) and price range
+- Product page with a photo for each color, a thumbnail rail and a soft fade when the color changes
+- **Stock per color**: selling one color only marks that color as sold out, and the whole product is sold out only when every color is at zero
+- Several sizes per product, chosen by the buyer and carried through cart, checkout and orders
+- Favorites (wish list), cart and checkout (pay on delivery)
+- Order history for buyers, and an orders page for sellers where the status can be changed (placed, shipped, delivered)
+- Seller dashboard and a "My listings" page
+- Product reviews
+- Login with JWT, one account for buying and selling
+- Your own listings are hidden on the home page, because you cannot buy them
+- Image upload to Cloudinary
 
 ## Tech stack
 
-- **Frontend:** React, Vite, React Router
-- **Backend:** Node.js, Express
-- **Database:** MongoDB Atlas with Mongoose
-- **Auth:** JSON Web Tokens, bcryptjs
+| Part | Technology |
+| --- | --- |
+| Frontend | React, Vite, React Router, lucide-react |
+| Backend | Node.js, Express |
+| Database | MongoDB with Mongoose |
+| Auth | JSON Web Tokens |
+| Images | Cloudinary |
+| Hosting | Vercel (frontend), Render (backend) |
+
+## How some parts work
+
+- **Prices and stock are decided on the server.** The browser only sends product ids, the chosen color and size, and the delivery details. Prices always come from the database.
+- **Buying is safe against two people at once.** Stock is reduced with a single database update that also checks that the color is still in stock, so the same item cannot be sold twice. If an order fails half way, the stock is put back.
+- **The chosen size is checked on the server** against the sizes the seller listed.
+- Older products that were created before colors had stock still work as before.
 
 ## Project structure
 
 ```
-marketplace/
-  client/    React app
-  server/    Express API
-    middleware/   auth check
-    models/       User, Product
-    routes/       authRoutes, productRoutes
+client/   React app (pages, components, styles)
+server/
+  models/   Mongoose models (User, Product, Order, Review, Favorite)
+  routes/   Express routes (auth, products, orders, reviews, favorites, stats, upload)
 ```
-
-## API overview
-
-| Method | Endpoint | Description | Login needed |
-| --- | --- | --- | --- |
-| POST | /api/auth/register | Create an account | No |
-| POST | /api/auth/login | Log in, returns a token | No |
-| GET | /api/products | List products (`search`, `category`, `minPrice`, `maxPrice`) | No |
-| GET | /api/products/:id | Get one product | No |
-| POST | /api/products | Add a product | Yes |
-| PUT | /api/products/:id | Edit a product | Yes, owner only |
-| DELETE | /api/products/:id | Delete a product | Yes, owner only |
 
 ## Run it locally
 
-You need Node.js and a MongoDB Atlas database.
+You need Node.js, a MongoDB database and a Cloudinary account.
 
-1. Backend:
+1. Install the packages:
 
-```
+```bash
 cd server
 npm install
-```
-
-Create `server/.env`:
-
-```
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=any_long_random_text
-```
-
-Then run `npm run dev`. The API starts on port 5001.
-
-2. Frontend, in a second terminal:
-
-```
-cd client
+cd ../client
 npm install
+```
+
+2. Create `server/.env`:
+
+```
+MONGO_URI=your-mongodb-connection-string
+JWT_SECRET=a-long-random-secret
+CLIENT_URL=http://localhost:5173
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+```
+
+3. Start the backend (runs on port 5001):
+
+```bash
+cd server
 npm run dev
 ```
 
-Open http://localhost:5173
+4. Start the frontend in a second terminal:
 
-## Planned
+```bash
+cd client
+npm run dev
+```
 
-- Image upload
-- Cart and orders
-- Seller dashboard
-- Deployment
+5. Open http://localhost:5173
+
+The frontend reads the API address from `VITE_API_URL`. If it is not set, it uses `http://localhost:5001`.
+
+## Deployment
+
+The backend is deployed on Render and the frontend on Vercel. Both redeploy automatically on every push to the main branch. On Render, set the same environment variables as in `server/.env`, with `CLIENT_URL` pointing to the Vercel address. On Vercel, set `VITE_API_URL` to the Render address.
+
+## Notes
+
+- This is a demo project. Payment is pay on delivery and no real payment is taken.
+- Some of the demo product photos are AI-generated.

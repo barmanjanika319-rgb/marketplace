@@ -3093,3 +3093,183 @@ textarea:focus {
   font-size: 13px;
   padding: 7px 14px;
 }
+
+
+/* ===== HERO GLASS START: delete everything up to HERO GLASS END to go back ===== */
+.hero-video {
+  /* Tune these four lines: higher alpha = more frosted, lower = more see-through */
+  --glass-top: rgba(255, 255, 255, 0.62);
+  --glass-bottom: rgba(255, 255, 255, 0.38);
+  --glass-ink: #1b1b22;
+  --glass-ink-soft: rgba(27, 27, 34, 0.62);
+}
+
+/* Soft tinted veil instead of a heavy black one, so the video colors show */
+.hero-video .hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 28, 0.42) 0%,
+    rgba(16, 20, 28, 0.26) 100%
+  );
+}
+
+/* Text on the video stays white, with a soft shadow to keep it readable */
+.hero-video .hero-inner h1 {
+  color: #fff;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
+}
+
+.hero-video .brand-row > span,
+.hero-video .brand-word {
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+.hero-video .brand-word {
+  opacity: 0.85;
+}
+
+/* The glass panel: frosted white, bright thin edge, light sheen on top */
+.hero-video .glass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(145deg, var(--glass-top), var(--glass-bottom));
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+    0 24px 60px rgba(0, 0, 0, 0.22);
+  color: var(--glass-ink);
+}
+
+.hero-video .glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.12) 32%,
+    rgba(255, 255, 255, 0) 55%
+  );
+}
+
+.hero-video .glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Search bar inside the glass */
+.hero-video .hero-search-bar {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 18px rgba(20, 20, 30, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.hero-video .hero-search-bar input {
+  color: var(--glass-ink);
+}
+
+.hero-video .hero-search-bar input::placeholder {
+  color: rgba(27, 27, 34, 0.5);
+}
+
+/* Tabs */
+.hero-video .glass-tabs {
+  border-bottom: 1px solid rgba(27, 27, 34, 0.12);
+}
+
+.hero-video .glass-tabs button {
+  color: var(--glass-ink-soft);
+}
+
+.hero-video .glass-tabs button.on {
+  color: var(--glass-ink);
+  border-bottom-color: var(--glass-ink);
+}
+
+/* Suggestion list */
+.hero-video .suggestions li + li {
+  border-top: 1px solid rgba(27, 27, 34, 0.1);
+}
+
+.hero-video .suggestions button,
+.hero-video .suggestions a {
+  color: var(--glass-ink);
+}
+
+.hero-video .suggestions button:hover,
+.hero-video .suggestions a:hover {
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--glass-ink);
+}
+
+.hero-video .suggestions .empty {
+  color: var(--glass-ink-soft);
+}
+
+/* Browsers without backdrop-filter get a more solid panel so text stays readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hero-video .glass {
+    background: rgba(255, 255, 255, 0.88);
+  }
+}
+/* ===== HERO GLASS END ===== */
+
+/* ===== GLASS SEE-THROUGH START: delete up to GLASS SEE-THROUGH END to undo ===== */
+.hero-video {
+  /* Lower alpha = more of the video shows through */
+  --glass-top: rgba(255, 255, 255, 0.4);
+  --glass-bottom: rgba(255, 255, 255, 0.18);
+  --glass-ink: #14141a;
+  --glass-ink-soft: rgba(20, 20, 26, 0.7);
+}
+
+/* Lighter veil, so the video colors are more visible */
+.hero-video .hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 20, 28, 0.3) 0%,
+    rgba(16, 20, 28, 0.16) 100%
+  );
+}
+
+/* Less blur, so shapes behind the glass stay recognizable */
+.hero-video .glass {
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+}
+
+/* Softer sheen on top, so it does not hide the video */
+.hero-video .glass::before {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0.08) 30%,
+    rgba(255, 255, 255, 0) 55%
+  );
+}
+
+/* A faint light halo keeps the dark text readable on a see-through glass */
+.hero-video .glass-tabs button,
+.hero-video .suggestions button,
+.hero-video .suggestions a,
+.hero-video .suggestions .empty {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+}
+/* ===== GLASS SEE-THROUGH END ===== */
+
+
+/* ===== GLASS LESS BLUR START: delete up to GLASS LESS BLUR END to undo ===== */
+.hero-video .glass {
+  /* Lower number = sharper view through the glass */
+  -webkit-backdrop-filter: blur(7px) saturate(190%);
+  backdrop-filter: blur(7px) saturate(190%);
+}
+/* ===== GLASS LESS BLUR END ===== */
