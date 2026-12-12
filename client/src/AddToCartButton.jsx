@@ -4,7 +4,7 @@ import { useCart } from "./CartContext";
 import HeartButton from "./HeartButton";
 import { ColorDot, splitColors } from "./ColorPicker";
 
-export default function AddToCartButton({ product, isOwner }) {
+export default function AddToCartButton({ product, isOwner, onColorChange }) {
   const { add, items } = useCart();
 
   // Old products have only a color text, so each color counts as 1 in stock
@@ -35,6 +35,13 @@ export default function AddToCartButton({ product, isOwner }) {
       return;
     }
     add(product, picked);
+  }
+
+  function choose(color) {
+    setPicked(color);
+    setWarn(false);
+    // Tell the product page, so it can show the photo of this color
+    if (onColorChange) onColorChange(color);
   }
 
   let main;
@@ -75,13 +82,14 @@ export default function AddToCartButton({ product, isOwner }) {
                   key={v.color}
                   disabled={out}
                   className={`color-opt ${picked === v.color ? "on" : ""}`}
-                  onClick={() => {
-                    setPicked(v.color);
-                    setWarn(false);
-                  }}
+                  onClick={() => choose(v.color)}
                 >
                   <ColorDot color={v.color} /> {v.color}
-                  {out ? " (sold out)" : v.quantity <= 3 ? ` (${v.quantity} left)` : ""}
+                  {out
+                    ? " (sold out)"
+                    : v.quantity <= 3
+                    ? ` (${v.quantity} left)`
+                    : ""}
                 </button>
               );
             })}

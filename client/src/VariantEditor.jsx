@@ -1,14 +1,19 @@
 import { useState } from "react";
 import { X } from "lucide-react";
+import { useAuth } from "./AuthContext";
+import { SERVER, imgSrc } from "./config";
 import { COLOR_SUGGESTIONS } from "./categories";
 import { ColorDot } from "./ColorPicker";
 
 const MAX_COLORS = 8;
 
-// Lets a seller add colors and set the stock (quantity) of each color
+// Lets a seller add colors, set the stock of each color and add a photo per color
 export default function VariantEditor({ value, onChange }) {
+  const { token } = useAuth();
   const variants = Array.isArray(value) ? value : [];
   const [text, setText] = useState("");
+  const [uploadingColor, setUploadingColor] = useState("");
+  const [uploadError, setUploadError] = useState("");
 
   function add(raw) {
     const name = String(raw).replace(/,/g, " ").trim().slice(0, 20);
@@ -41,13 +46,45 @@ export default function VariantEditor({ value, onChange }) {
     onChange(variants.filter((v) => v.color !== color));
   }
 
+  async function uploadPhoto(color, e) {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadError("");
+    setUploadingColor(color);
+    try {
+      const body = new FormData();
+      body.append("image", file);
+      const res = await fetch(`${SERVER}/api/upload`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      onChange(
+        variants.map((v) =>
+          v.color === color ? { ...v, image: data.imageUrl } : v
+        )
+      );
+    } catch (err) {
+      setUploadError(`${color}: ${err.message}`);
+    } finally {
+      setUploadingColor("");
+    }
+  }
+
+  function removePhoto(color) {
+    onChange(variants.map((v) => (v.color === color ? { ...v, image: "" } : v)));
+  }
+
   const left = COLOR_SUGGESTIONS.filter(
     (s) => !variants.some((v) => v.color.toLowerCase() === s.toLowerCase())
   );
 
   return (
     <div className="color-picker">
-      <span className="picker-label">Colors and stock</span>
+      <span className="picker-label">Colors, stock and photos</span>
 
       {variants.map((v) => (
         <div
@@ -56,12 +93,14 @@ export default function VariantEditor({ value, onChange }) {
             display: "flex",
             alignItems: "center",
             gap: "10px",
-            margin: "6px 0",
+            margin: "8px 0",
+            flexWrap: "wrap",
           }}
         >
-          <span style={{ flex: 1 }}>
+          <span style={{ flex: 1, minWidth: "90px" }}>
             <ColorDot color={v.color} /> {v.color}
           </span>
+
           <label style={{ display: "flex", alignItems: "center", gap: "6px" }}>
             Qty
             <input
@@ -73,6 +112,40 @@ export default function VariantEditor({ value, onChange }) {
               onChange={(e) => setQuantity(v.color, e.target.value)}
             />
           </label>
+
+          {v.image && (
+            <img
+              src={imgSrc(v.image)}
+              alt={`${v.color} preview`}
+              style={{
+                width: "44px",
+                height: "44px",
+                objectFit: "cover",
+                borderRadius: "6px",
+              }}
+            />
+          )}
+
+          <label style={{ cursor: "pointer", textDecoration: "underline" }}>
+            {uploadingColor === v.color
+              ? "Uploading..."
+              : v.image
+              ? "Change photo"
+              : "Add photo"}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              style={{ display: "none" }}
+              onChange={(e) => uploadPhoto(v.color, e)}
+            />
+          </label>
+
+          {v.image && (
+            <button type="button" onClick={() => removePhoto(v.color)}>
+              Remove photo
+            </button>
+          )}
+
           <button
             type="button"
             aria-label={`Remove ${v.color}`}
@@ -82,6 +155,8 @@ export default function VariantEditor({ value, onChange }) {
           </button>
         </div>
       ))}
+
+      {uploadError && <p className="error">{uploadError}</p>}
 
       {variants.length < MAX_COLORS && (
         <input

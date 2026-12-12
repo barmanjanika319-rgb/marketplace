@@ -37,6 +37,8 @@ export default function ProductDetail() {
   const [form, setForm] = useState({});
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  // The color the buyer clicked, used to show the photo of that color
+  const [activeColor, setActiveColor] = useState("");
 
   useEffect(() => {
     fetch(`${API}/${id}`)
@@ -123,6 +125,7 @@ export default function ProductDetail() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not save");
       setProduct(data);
+      setActiveColor("");
       setEditing(false);
     } catch (err) {
       setError(err.message);
@@ -280,13 +283,31 @@ export default function ProductDetail() {
   const variantList = isClothes ? getVariants(product) : [];
   const showColor = variantList.length > 0;
 
+  // The photo of the chosen color, or the main photo when that color has none
+  const activeVariant = variantList.find((v) => v.color === activeColor);
+  const shownImage =
+    (activeVariant && activeVariant.image) || product.imageUrl || "";
+
   return (
     <div className="page detail">
+      <style>{`
+        @keyframes imgFade { from { opacity: 0; } to { opacity: 1; } }
+        .fade-img { animation: imgFade 0.35s ease; }
+        @media (prefers-reduced-motion: reduce) {
+          .fade-img { animation: none; }
+        }
+      `}</style>
+
       <Link to="/">&larr; Back to products</Link>
       <div className="detail-layout">
         <div className="detail-image">
-          {product.imageUrl ? (
-            <img src={imgSrc(product.imageUrl)} alt={product.title} />
+          {shownImage ? (
+            <img
+              key={shownImage}
+              className="fade-img"
+              src={imgSrc(shownImage)}
+              alt={product.title}
+            />
           ) : (
             <span>No image</span>
           )}
@@ -323,7 +344,11 @@ export default function ProductDetail() {
             </div>
           )}
 
-          <AddToCartButton product={product} isOwner={isOwner} />
+          <AddToCartButton
+            product={product}
+            isOwner={isOwner}
+            onColorChange={setActiveColor}
+          />
           {error && <p className="error">{error}</p>}
           {isOwner && (
             <div className="actions">
