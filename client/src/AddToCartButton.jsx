@@ -6,12 +6,14 @@ import { splitColors } from "./ColorPicker";
 import { toneColor } from "./colorTone";
 
 // The chosen color is owned by the product page (color + onColorChange),
-// so the thumbnails and the swatches always stay in sync
+// so the thumbnails and the swatches always stay in sync.
+// Anything passed as children is shown between the colors and the buy button.
 export default function AddToCartButton({
   product,
   isOwner,
   color = "",
   onColorChange,
+  children,
 }) {
   const { add, items } = useCart();
   const [warn, setWarn] = useState(false);
@@ -110,11 +112,13 @@ export default function AddToCartButton({
         </div>
       )}
 
+      {children}
+
       <div className="pd-buy">
         {main}
         {!isOwner && (
           <span className="pd-heart">
-            <HeartButton product={product} label />
+            <HeartButton product={product} />
           </span>
         )}
       </div>

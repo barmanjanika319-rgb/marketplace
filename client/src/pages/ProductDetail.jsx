@@ -303,21 +303,10 @@ export default function ProductDetail() {
 
   return (
     <div className="page detail pd">
-      <nav className="pd-crumbs" aria-label="Breadcrumb">
-        <Link to="/">Home</Link>
-        <span>/</span>
-        <Link to={`/?category=${encodeURIComponent(product.category)}`}>
-          {product.category}
-        </Link>
-        <span>/</span>
-        <Link to={`/?audience=${encodeURIComponent(product.audience || "Unisex")}`}>
-          {product.audience || "Unisex"}
-        </Link>
-      </nav>
-
       <div className={`pd-card ${showRail ? "" : "no-rail"}`}>
         {showRail && (
           <div className="pd-rail">
+            <span className="pd-rail-title">{product.category}</span>
             {thumbs.map((t) => (
               <button
                 type="button"
@@ -347,15 +336,24 @@ export default function ProductDetail() {
         </div>
 
         <div className="pd-info">
+          <nav className="pd-crumbs" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <span>/</span>
+            <Link to={`/?category=${encodeURIComponent(product.category)}`}>
+              {product.category}
+            </Link>
+            <span>/</span>
+            <Link
+              to={`/?audience=${encodeURIComponent(product.audience || "Unisex")}`}
+            >
+              {product.audience || "Unisex"}
+            </Link>
+          </nav>
+
           <h1>{product.title}</h1>
           <p className="pd-price">${product.price}</p>
-          {product.description && <p className="pd-desc">{product.description}</p>}
-
-          {showSize && (
-            <div className="pd-group">
-              <span className="pd-label">Size</span>
-              <span className="pd-size">{product.size}</span>
-            </div>
+          {product.description && (
+            <p className="pd-desc">{product.description}</p>
           )}
 
           <AddToCartButton
@@ -363,11 +361,19 @@ export default function ProductDetail() {
             isOwner={isOwner}
             color={activeColor}
             onColorChange={setActiveColor}
-          />
+          >
+            {showSize && (
+              <div className="pd-group">
+                <span className="pd-label">Size</span>
+                <span className="pd-size">{product.size}</span>
+              </div>
+            )}
+          </AddToCartButton>
 
           {isOwner && showColor && (
             <p className="pd-stock">
-              Stock: {variantList.map((v) => `${v.color} ${v.quantity}`).join(" · ")}
+              Stock:{" "}
+              {variantList.map((v) => `${v.color} ${v.quantity}`).join(" · ")}
             </p>
           )}
 
@@ -381,34 +387,34 @@ export default function ProductDetail() {
             </div>
           )}
         </div>
-      </div>
 
-      <div className="pd-trust">
-        <div className="pd-trust-item">
-          <span className="pd-trust-icon">
-            <Sparkles size={18} />
-          </span>
-          <div>
-            <strong>Condition</strong>
-            <span>{product.condition || "Good"}</span>
+        <div className="pd-trust">
+          <div className="pd-trust-item">
+            <span className="pd-trust-icon">
+              <Sparkles size={20} strokeWidth={1.5} />
+            </span>
+            <div>
+              <strong>Condition</strong>
+              <span>{product.condition || "Good"}</span>
+            </div>
           </div>
-        </div>
-        <div className="pd-trust-item">
-          <span className="pd-trust-icon">
-            <Wallet size={18} />
-          </span>
-          <div>
-            <strong>Pay on delivery</strong>
-            <span>No online payment needed</span>
+          <div className="pd-trust-item">
+            <span className="pd-trust-icon">
+              <Wallet size={20} strokeWidth={1.5} />
+            </span>
+            <div>
+              <strong>Pay on delivery</strong>
+              <span>No online payment needed</span>
+            </div>
           </div>
-        </div>
-        <div className="pd-trust-item">
-          <span className="pd-trust-icon">
-            <Palette size={18} />
-          </span>
-          <div>
-            <strong>Real colors</strong>
-            <span>Can look different on screen</span>
+          <div className="pd-trust-item">
+            <span className="pd-trust-icon">
+              <Palette size={20} strokeWidth={1.5} />
+            </span>
+            <div>
+              <strong>Real colors</strong>
+              <span>Can look different on screen</span>
+            </div>
           </div>
         </div>
       </div>
