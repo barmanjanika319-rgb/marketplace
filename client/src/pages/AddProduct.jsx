@@ -8,7 +8,7 @@ import {
   CONDITIONS,
   SIZE_SUGGESTIONS,
 } from "../categories";
-import ColorPicker, { splitColors } from "../ColorPicker";
+import VariantEditor from "../VariantEditor";
 
 export default function AddProduct() {
   const { user, token } = useAuth();
@@ -19,7 +19,7 @@ export default function AddProduct() {
   const [audience, setAudience] = useState("Unisex");
   const [condition, setCondition] = useState("Good");
   const [size, setSize] = useState("");
-  const [color, setColor] = useState("");
+  const [variants, setVariants] = useState([]);
   const [imageUrl, setImageUrl] = useState("");
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
@@ -57,6 +57,13 @@ export default function AddProduct() {
     setError("");
     setBusy(true);
     try {
+      const cleanVariants = isClothes
+        ? variants.map((v) => ({
+            color: v.color,
+            quantity: Number(v.quantity) || 0,
+            image: v.image || "",
+          }))
+        : [];
       const res = await fetch(`${SERVER}/api/products`, {
         method: "POST",
         headers: {
@@ -70,7 +77,8 @@ export default function AddProduct() {
           audience,
           condition,
           size: isClothes ? size.trim() : "",
-          color: isClothes ? splitColors(color).join(", ") : "",
+          color: cleanVariants.map((v) => v.color).join(", "),
+          variants: cleanVariants,
           imageUrl,
         }),
       });
@@ -155,7 +163,7 @@ export default function AddProduct() {
               ))}
             </datalist>
 
-            <ColorPicker value={color} onChange={setColor} />
+            <VariantEditor value={variants} onChange={setVariants} />
           </>
         )}
 

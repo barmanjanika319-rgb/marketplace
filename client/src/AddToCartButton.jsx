@@ -5,17 +5,32 @@ import HeartButton from "./HeartButton";
 import { ColorDot, splitColors } from "./ColorPicker";
 
 export default function AddToCartButton({ product, isOwner }) {
-  const { add, has, items } = useCart();
-  const options =
-    product.category === "Clothes" ? splitColors(product.color) : [];
-  const [picked, setPicked] = useState(options.length === 1 ? options[0] : "");
+  const { add, items } = useCart();
+
+  // Old products have only a color text, so each color counts as 1 in stock
+  let variantList = [];
+  if (product.variants && product.variants.length > 0) {
+    variantList = product.variants;
+  } else if (product.category === "Clothes") {
+    variantList = splitColors(product.color).map((color) => ({
+      color,
+      quantity: 1,
+    }));
+  }
+
+  const inStock = variantList.filter((v) => v.quantity > 0);
+  const needsPick = inStock.length > 1;
+  const [picked, setPicked] = useState(
+    inStock.length === 1 ? inStock[0].color : ""
+  );
   const [warn, setWarn] = useState(false);
 
   const inCart = items.find((i) => i._id === product._id);
-  const canPick = options.length > 1 && !product.sold && !isOwner && !inCart;
+  const canPick =
+    variantList.length > 1 && !product.sold && !isOwner && !inCart;
 
   function handleAdd() {
-    if (options.length > 1 && !picked) {
+    if (needsPick && !picked) {
       setWarn(true);
       return;
     }
@@ -52,19 +67,24 @@ export default function AddToCartButton({ product, isOwner }) {
             Choose a color{picked ? `: ${picked}` : ""}
           </span>
           <div className="color-options">
-            {options.map((c) => (
-              <button
-                type="button"
-                key={c}
-                className={`color-opt ${picked === c ? "on" : ""}`}
-                onClick={() => {
-                  setPicked(c);
-                  setWarn(false);
-                }}
-              >
-                <ColorDot color={c} /> {c}
-              </button>
-            ))}
+            {variantList.map((v) => {
+              const out = v.quantity === 0;
+              return (
+                <button
+                  type="button"
+                  key={v.color}
+                  disabled={out}
+                  className={`color-opt ${picked === v.color ? "on" : ""}`}
+                  onClick={() => {
+                    setPicked(v.color);
+                    setWarn(false);
+                  }}
+                >
+                  <ColorDot color={v.color} /> {v.color}
+                  {out ? " (sold out)" : v.quantity <= 3 ? ` (${v.quantity} left)` : ""}
+                </button>
+              );
+            })}
           </div>
           {warn && <p className="error">Please choose a color first.</p>}
         </div>

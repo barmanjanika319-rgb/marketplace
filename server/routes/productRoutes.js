@@ -7,6 +7,21 @@ const router = express.Router();
 
 const escapeRegex = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+// Clean the variants list sent by the client
+const cleanVariants = (input) => {
+  if (!Array.isArray(input)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const v of input) {
+    const color = String((v && v.color) || "").trim().slice(0, 40);
+    if (!color || seen.has(color.toLowerCase())) continue;
+    seen.add(color.toLowerCase());
+    const quantity = Math.max(0, Math.floor(Number(v.quantity) || 0));
+    result.push({ color, quantity, image: (v && v.image) || "" });
+  }
+  return result;
+};
+
 // Get all products (supports search, category, audience and price range)
 router.get("/", async (req, res) => {
   try {
@@ -84,8 +99,10 @@ router.post("/", auth, async (req, res) => {
       size,
       color,
       imageUrl,
+      variants,
     } = req.body;
-    const product = await Product.create({
+
+    const data = {
       title,
       description,
       price,
@@ -96,7 +113,17 @@ router.post("/", auth, async (req, res) => {
       color,
       imageUrl,
       seller: req.user.id,
-    });
+    };
+
+    // With variants, the color text and the sold flag are derived from them
+    const cleaned = cleanVariants(variants);
+    if (cleaned.length > 0) {
+      data.variants = cleaned;
+      data.color = cleaned.map((v) => v.color).join(", ");
+      data.sold = cleaned.every((v) => v.quantity === 0);
+    }
+
+    const product = await Product.create(data);
     res.status(201).json(product);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -131,6 +158,15 @@ router.put("/:id", auth, async (req, res) => {
     fields.forEach((f) => {
       if (req.body[f] !== undefined) product[f] = req.body[f];
     });
+
+    if (req.body.variants !== undefined) {
+      const cleaned = cleanVariants(req.body.variants);
+      product.variants = cleaned;
+      if (cleaned.length > 0) {
+        product.color = cleaned.map((v) => v.color).join(", ");
+        product.sold = cleaned.every((v) => v.quantity === 0);
+      }
+    }
 
     await product.save();
     res.json(product);

@@ -14,6 +14,24 @@ const splitColors = (value) =>
     .map((c) => c.trim())
     .filter(Boolean);
 
+// Undo the stock changes made so far (used when an order fails half way)
+const rollback = async (marked) => {
+  for (const m of marked) {
+    try {
+      if (m.variantColor) {
+        await Product.updateOne(
+          { _id: m.id, "variants.color": m.variantColor },
+          { $inc: { "variants.$.quantity": 1 }, $set: { sold: false } }
+        );
+      } else {
+        await Product.updateOne({ _id: m.id }, { sold: false });
+      }
+    } catch (e) {
+      // ignore, nothing more we can do here
+    }
+  }
+};
+
 // Place an order. Prices come from the database, never from the browser.
 router.post("/", auth, async (req, res) => {
   const marked = [];
@@ -41,20 +59,31 @@ router.post("/", auth, async (req, res) => {
         .json({ error: "Name, phone and address are required" });
     }
 
-    // Work out the chosen color of every item before anything is marked as sold
+    // Work out the chosen color of every item before any stock is changed
     const chosen = {};
+    const usesVariants = {};
     const found = await Product.find({ _id: { $in: ids } }).select(
-      "title color category"
+      "title color category variants"
     );
     for (const p of found) {
-      const options = p.category === "Clothes" ? splitColors(p.color) : [];
-      const pick = String(colors[String(p._id)] || "")
+      const key = String(p._id);
+      const hasVariants = p.variants && p.variants.length > 0;
+      usesVariants[key] = hasVariants;
+
+      let options;
+      if (hasVariants) {
+        options = p.variants.map((v) => v.color);
+      } else {
+        options = p.category === "Clothes" ? splitColors(p.color) : [];
+      }
+
+      const pick = String(colors[key] || "")
         .trim()
         .toLowerCase();
       if (options.length === 0) {
-        chosen[String(p._id)] = "";
+        chosen[key] = "";
       } else if (options.length === 1) {
-        chosen[String(p._id)] = options[0];
+        chosen[key] = options[0];
       } else {
         const match = options.find((o) => o.toLowerCase() === pick);
         if (!match) {
@@ -62,7 +91,7 @@ router.post("/", auth, async (req, res) => {
             .status(400)
             .json({ error: `Please choose a color for "${p.title}"` });
         }
-        chosen[String(p._id)] = match;
+        chosen[key] = match;
       }
     }
 
@@ -70,18 +99,51 @@ router.post("/", auth, async (req, res) => {
     const unavailable = [];
 
     for (const id of ids) {
-      const product = await Product.findOneAndUpdate(
-        { _id: id, sold: { $ne: true }, seller: { $ne: req.user.id } },
-        { sold: true },
-        { new: true }
-      );
+      let product = null;
+      let variantColor = "";
+
+      if (usesVariants[id]) {
+        // Take one unit from the chosen color only, and only if it is in stock
+        variantColor = chosen[id];
+        product = await Product.findOneAndUpdate(
+          {
+            _id: id,
+            seller: { $ne: req.user.id },
+            variants: {
+              $elemMatch: { color: variantColor, quantity: { $gte: 1 } },
+            },
+          },
+          { $inc: { "variants.$.quantity": -1 } },
+          { new: true }
+        );
+        if (product) {
+          marked.push({ id: product._id, variantColor });
+          // The product is sold out only when every color is at zero
+          if (product.variants.every((v) => v.quantity === 0)) {
+            await Product.updateOne({ _id: product._id }, { sold: true });
+          }
+        }
+      } else {
+        // Old products without variants: one item, marked sold as before
+        product = await Product.findOneAndUpdate(
+          { _id: id, sold: { $ne: true }, seller: { $ne: req.user.id } },
+          { sold: true },
+          { new: true }
+        );
+        if (product) {
+          marked.push({ id: product._id, variantColor: "" });
+        }
+      }
+
       if (product) {
-        marked.push(product._id);
+        const variant = variantColor
+          ? product.variants.find((v) => v.color === variantColor)
+          : null;
         items.push({
           product: product._id,
           title: product.title,
           price: product.price,
-          imageUrl: product.imageUrl,
+          imageUrl: (variant && variant.image) || product.imageUrl,
           seller: product.seller,
           color: chosen[String(product._id)] || "",
         });
@@ -91,9 +153,10 @@ router.post("/", auth, async (req, res) => {
     }
 
     if (unavailable.length > 0) {
-      await Product.updateMany({ _id: { $in: marked } }, { sold: false });
+      await rollback(marked);
       return res.status(409).json({
-        error: "Some items are no longer available, or are your own listings.",
+        error:
+          "Some items are no longer available in that color, or are your own listings.",
         unavailable,
       });
     }
@@ -110,11 +173,7 @@ router.post("/", auth, async (req, res) => {
 
     res.status(201).json(order);
   } catch (err) {
-    if (marked.length > 0) {
-      await Product.updateMany({ _id: { $in: marked } }, { sold: false }).catch(
-        () => {}
-      );
-    }
+    await rollback(marked);
     res.status(500).json({ error: err.message });
   }
 });

@@ -9,10 +9,21 @@ import {
   SIZE_SUGGESTIONS,
 } from "../categories";
 import AddToCartButton from "../AddToCartButton";
-import ColorPicker, { ColorDot, splitColors } from "../ColorPicker";
+import { ColorDot, splitColors } from "../ColorPicker";
+import VariantEditor from "../VariantEditor";
 import Reviews from "../Reviews";
 
 const API = `${SERVER}/api/products`;
+
+// Old products have only a color text, so each color gets quantity 1
+function getVariants(product) {
+  if (product.variants && product.variants.length > 0) return product.variants;
+  return splitColors(product.color).map((color) => ({
+    color,
+    quantity: 1,
+    image: "",
+  }));
+}
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -48,7 +59,7 @@ export default function ProductDetail() {
       audience: product.audience || "Unisex",
       condition: product.condition || "Good",
       size: product.size || "",
-      color: product.color || "",
+      variants: getVariants(product),
       imageUrl: product.imageUrl || "",
     });
     setError("");
@@ -84,6 +95,13 @@ export default function ProductDetail() {
     setBusy(true);
     try {
       const clothes = form.category === "Clothes";
+      const cleanVariants = clothes
+        ? (form.variants || []).map((v) => ({
+            color: v.color,
+            quantity: Number(v.quantity) || 0,
+            image: v.image || "",
+          }))
+        : [];
       const res = await fetch(`${API}/${id}`, {
         method: "PUT",
         headers: {
@@ -91,10 +109,15 @@ export default function ProductDetail() {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          ...form,
+          title: form.title,
           price: Number(form.price),
+          category: form.category,
+          audience: form.audience,
+          condition: form.condition,
           size: clothes ? String(form.size).trim() : "",
-          color: clothes ? splitColors(form.color).join(", ") : "",
+          color: cleanVariants.map((v) => v.color).join(", "),
+          variants: cleanVariants,
+          imageUrl: form.imageUrl,
         }),
       });
       const data = await res.json();
@@ -214,9 +237,9 @@ export default function ProductDetail() {
                 ))}
               </datalist>
 
-              <ColorPicker
-                value={form.color}
-                onChange={(v) => setForm((f) => ({ ...f, color: v }))}
+              <VariantEditor
+                value={form.variants}
+                onChange={(v) => setForm((f) => ({ ...f, variants: v }))}
               />
             </>
           )}
@@ -254,8 +277,8 @@ export default function ProductDetail() {
 
   const isClothes = product.category === "Clothes";
   const showSize = isClothes && product.size;
-  const colorList = isClothes ? splitColors(product.color) : [];
-  const showColor = colorList.length > 0;
+  const variantList = isClothes ? getVariants(product) : [];
+  const showColor = variantList.length > 0;
 
   return (
     <div className="page detail">
@@ -285,12 +308,13 @@ export default function ProductDetail() {
               )}
               {showColor && (
                 <div className="spec">
-                  <span>{colorList.length > 1 ? "Colors" : "Color"}</span>
+                  <span>{variantList.length > 1 ? "Colors" : "Color"}</span>
                   <span className="spec-value">
-                    {colorList.map((c) => (
-                      <span className="spec-color" key={c}>
-                        <ColorDot color={c} />
-                        {c}
+                    {variantList.map((v) => (
+                      <span className="spec-color" key={v.color}>
+                        <ColorDot color={v.color} />
+                        {v.color}
+                        {v.quantity === 0 ? " (sold out)" : ""}
                       </span>
                     ))}
                   </span>
@@ -336,8 +360,8 @@ export default function ProductDetail() {
             )}
             {showColor && (
               <div>
-                <dt>{colorList.length > 1 ? "Colors" : "Color"}</dt>
-                <dd>{colorList.join(", ")}</dd>
+                <dt>{variantList.length > 1 ? "Colors" : "Color"}</dt>
+                <dd>{variantList.map((v) => v.color).join(", ")}</dd>
               </div>
             )}
             <div>
