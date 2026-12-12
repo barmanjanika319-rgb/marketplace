@@ -70,6 +70,10 @@ export default function Home() {
 
   const sellLink = user ? "/add" : "/register";
 
+  // The home page is for buying, so the logged-in user's own listings are hidden here
+  const withoutMine = (list) =>
+    user ? list.filter((p) => String(p.seller) !== String(user.id)) : list;
+
   function scrollToProducts() {
     productsRef.current?.scrollIntoView({ behavior: "smooth" });
   }
@@ -126,9 +130,13 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, [search, category, audience, minPrice, maxPrice]);
 
+  // Lists without the logged-in user's own products
+  const visibleAll = withoutMine(all);
+  const visibleProducts = withoutMine(products);
+
   // One photo tile per group: the newest available product that has a photo
   const tiles = TILE_AUDIENCES.map((name) => {
-    const mine = all.filter((p) => (p.audience || "Unisex") === name);
+    const mine = visibleAll.filter((p) => (p.audience || "Unisex") === name);
     const withPhoto = mine.filter((p) => p.imageUrl);
     const pick = withPhoto.find((p) => !p.sold) || withPhoto[0];
     return {
@@ -140,8 +148,9 @@ export default function Home() {
     };
   });
 
-  const available = all.filter((p) => !p.sold);
-  const allPhoto = available.find((p) => p.imageUrl) || all.find((p) => p.imageUrl);
+  const available = visibleAll.filter((p) => !p.sold);
+  const allPhoto =
+    available.find((p) => p.imageUrl) || visibleAll.find((p) => p.imageUrl);
   const newArrivals = available.slice(0, 4);
 
   return (
@@ -355,10 +364,12 @@ export default function Home() {
 
         {error && <p className="error">{error}</p>}
         {loading && !error && <p>Loading...</p>}
-        {!loading && !error && products.length === 0 && <p>No products found.</p>}
+        {!loading && !error && visibleProducts.length === 0 && (
+          <p>No products found.</p>
+        )}
 
         <div className="grid">
-          {products.map((p) => (
+          {visibleProducts.map((p) => (
             <ProductCard key={p._id} p={p} />
           ))}
         </div>
