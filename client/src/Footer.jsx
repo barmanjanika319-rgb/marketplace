@@ -36,7 +36,7 @@ export default function Footer() {
         </div>
       </div>
       <p className="footer-bottom">
-        © {new Date().getFullYear()} Marketplace. Built for learning.
+        © {new Date().getFullYear()} Meguri. Built for learning.
       </p>
     </footer>
   );
