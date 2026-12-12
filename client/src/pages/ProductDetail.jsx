@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Palette, Sparkles, Wallet } from "lucide-react";
 import { useAuth } from "../AuthContext";
 import { SERVER, imgSrc } from "../config";
 import {
@@ -9,9 +10,10 @@ import {
   SIZE_SUGGESTIONS,
 } from "../categories";
 import AddToCartButton from "../AddToCartButton";
-import { ColorDot, splitColors } from "../ColorPicker";
+import { splitColors } from "../ColorPicker";
 import VariantEditor from "../VariantEditor";
 import Reviews from "../Reviews";
+import "../ProductDetail.css";
 
 const API = `${SERVER}/api/products`;
 
@@ -37,7 +39,7 @@ export default function ProductDetail() {
   const [form, setForm] = useState({});
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
-  // The color the buyer clicked, used to show the photo of that color
+  // The color the buyer clicked (swatch or thumbnail)
   const [activeColor, setActiveColor] = useState("");
 
   useEffect(() => {
@@ -287,20 +289,51 @@ export default function ProductDetail() {
   const activeVariant = variantList.find((v) => v.color === activeColor);
   const shownImage =
     (activeVariant && activeVariant.image) || product.imageUrl || "";
+  const activeKey = activeVariant && activeVariant.image ? activeColor : "";
+
+  // Thumbnail rail: the main photo first, then one photo per color
+  const thumbs = [];
+  if (product.imageUrl) {
+    thumbs.push({ key: "", label: "Main", image: product.imageUrl });
+  }
+  variantList.forEach((v) => {
+    if (v.image) thumbs.push({ key: v.color, label: v.color, image: v.image });
+  });
+  const showRail = thumbs.length > 1;
 
   return (
-    <div className="page detail">
-      <style>{`
-        @keyframes imgFade { from { opacity: 0; } to { opacity: 1; } }
-        .fade-img { animation: imgFade 0.35s ease; }
-        @media (prefers-reduced-motion: reduce) {
-          .fade-img { animation: none; }
-        }
-      `}</style>
+    <div className="page detail pd">
+      <nav className="pd-crumbs" aria-label="Breadcrumb">
+        <Link to="/">Home</Link>
+        <span>/</span>
+        <Link to={`/?category=${encodeURIComponent(product.category)}`}>
+          {product.category}
+        </Link>
+        <span>/</span>
+        <Link to={`/?audience=${encodeURIComponent(product.audience || "Unisex")}`}>
+          {product.audience || "Unisex"}
+        </Link>
+      </nav>
 
-      <Link to="/">&larr; Back to products</Link>
-      <div className="detail-layout">
-        <div className="detail-image">
+      <div className={`pd-card ${showRail ? "" : "no-rail"}`}>
+        {showRail && (
+          <div className="pd-rail">
+            {thumbs.map((t) => (
+              <button
+                type="button"
+                key={t.key || "main"}
+                className={`pd-thumb ${activeKey === t.key ? "on" : ""}`}
+                onClick={() => setActiveColor(t.key)}
+                aria-label={`Show ${t.label} photo`}
+              >
+                <img src={imgSrc(t.image)} alt="" />
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="pd-stage">
           {shownImage ? (
             <img
               key={shownImage}
@@ -309,46 +342,35 @@ export default function ProductDetail() {
               alt={product.title}
             />
           ) : (
-            <span>No image</span>
+            <span className="pd-noimg">No image</span>
           )}
         </div>
-        <div className="detail-info">
-          <h1>{product.title}</h1>
-          <p className="price big">${product.price}</p>
-          <p className="category">
-            {product.category} · {product.audience || "Unisex"}
-          </p>
 
-          {(showSize || showColor) && (
-            <div className="spec-chips">
-              {showSize && (
-                <div className="spec">
-                  <span>Size</span>
-                  <span className="spec-value">{product.size}</span>
-                </div>
-              )}
-              {showColor && (
-                <div className="spec">
-                  <span>{variantList.length > 1 ? "Colors" : "Color"}</span>
-                  <span className="spec-value">
-                    {variantList.map((v) => (
-                      <span className="spec-color" key={v.color}>
-                        <ColorDot color={v.color} />
-                        {v.color}
-                        {v.quantity === 0 ? " (sold out)" : ""}
-                      </span>
-                    ))}
-                  </span>
-                </div>
-              )}
+        <div className="pd-info">
+          <h1>{product.title}</h1>
+          <p className="pd-price">${product.price}</p>
+          {product.description && <p className="pd-desc">{product.description}</p>}
+
+          {showSize && (
+            <div className="pd-group">
+              <span className="pd-label">Size</span>
+              <span className="pd-size">{product.size}</span>
             </div>
           )}
 
           <AddToCartButton
             product={product}
             isOwner={isOwner}
+            color={activeColor}
             onColorChange={setActiveColor}
           />
+
+          {isOwner && showColor && (
+            <p className="pd-stock">
+              Stock: {variantList.map((v) => `${v.color} ${v.quantity}`).join(" · ")}
+            </p>
+          )}
+
           {error && <p className="error">{error}</p>}
           {isOwner && (
             <div className="actions">
@@ -358,6 +380,36 @@ export default function ProductDetail() {
               </button>
             </div>
           )}
+        </div>
+      </div>
+
+      <div className="pd-trust">
+        <div className="pd-trust-item">
+          <span className="pd-trust-icon">
+            <Sparkles size={18} />
+          </span>
+          <div>
+            <strong>Condition</strong>
+            <span>{product.condition || "Good"}</span>
+          </div>
+        </div>
+        <div className="pd-trust-item">
+          <span className="pd-trust-icon">
+            <Wallet size={18} />
+          </span>
+          <div>
+            <strong>Pay on delivery</strong>
+            <span>No online payment needed</span>
+          </div>
+        </div>
+        <div className="pd-trust-item">
+          <span className="pd-trust-icon">
+            <Palette size={18} />
+          </span>
+          <div>
+            <strong>Real colors</strong>
+            <span>Can look different on screen</span>
+          </div>
         </div>
       </div>
 

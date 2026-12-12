@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 import { COLOR_SUGGESTIONS } from "./categories";
+import { toneColor } from "./colorTone";
 
 export const splitColors = (value) =>
   String(value || "")
@@ -8,11 +9,10 @@ export const splitColors = (value) =>
     .map((c) => c.trim())
     .filter(Boolean);
 
-// A small colored dot, shown only when the browser understands the color name
+// A small colored dot, shown only when the color name is understood
 export function ColorDot({ color }) {
-  const name = String(color).trim().toLowerCase();
-  const ok = typeof CSS !== "undefined" && CSS.supports("color", name);
-  return ok ? <i className="swatch" style={{ background: name }} /> : null;
+  const bg = toneColor(color);
+  return bg ? <i className="swatch" style={{ background: bg }} /> : null;
 }
 
 const MAX_COLORS = 8;

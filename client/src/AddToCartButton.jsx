@@ -2,28 +2,36 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "./CartContext";
 import HeartButton from "./HeartButton";
-import { ColorDot, splitColors } from "./ColorPicker";
+import { splitColors } from "./ColorPicker";
+import { toneColor } from "./colorTone";
 
-export default function AddToCartButton({ product, isOwner, onColorChange }) {
+// The chosen color is owned by the product page (color + onColorChange),
+// so the thumbnails and the swatches always stay in sync
+export default function AddToCartButton({
+  product,
+  isOwner,
+  color = "",
+  onColorChange,
+}) {
   const { add, items } = useCart();
+  const [warn, setWarn] = useState(false);
 
   // Old products have only a color text, so each color counts as 1 in stock
   let variantList = [];
   if (product.variants && product.variants.length > 0) {
     variantList = product.variants;
   } else if (product.category === "Clothes") {
-    variantList = splitColors(product.color).map((color) => ({
-      color,
+    variantList = splitColors(product.color).map((c) => ({
+      color: c,
       quantity: 1,
     }));
   }
 
   const inStock = variantList.filter((v) => v.quantity > 0);
   const needsPick = inStock.length > 1;
-  const [picked, setPicked] = useState(
-    inStock.length === 1 ? inStock[0].color : ""
-  );
-  const [warn, setWarn] = useState(false);
+  const single = inStock.length === 1 ? inStock[0].color : "";
+  const picked = inStock.some((v) => v.color === color) ? color : single;
+  const pickedVariant = variantList.find((v) => v.color === picked);
 
   const inCart = items.find((i) => i._id === product._id);
   const canPick =
@@ -37,11 +45,9 @@ export default function AddToCartButton({ product, isOwner, onColorChange }) {
     add(product, picked);
   }
 
-  function choose(color) {
-    setPicked(color);
+  function choose(c) {
     setWarn(false);
-    // Tell the product page, so it can show the photo of this color
-    if (onColorChange) onColorChange(color);
+    if (onColorChange) onColorChange(c);
   }
 
   let main;
@@ -67,40 +73,50 @@ export default function AddToCartButton({ product, isOwner, onColorChange }) {
   }
 
   return (
-    <div className="cart-block">
+    <div className="pd-cart">
       {canPick && (
-        <div className="color-pick">
-          <span className="picker-label">
-            Choose a color{picked ? `: ${picked}` : ""}
-          </span>
-          <div className="color-options">
+        <div className="pd-group">
+          <span className="pd-label">Color{picked ? ` · ${picked}` : ""}</span>
+          <div className="pd-swatches">
             {variantList.map((v) => {
               const out = v.quantity === 0;
+              const bg = toneColor(v.color);
+              const label = out
+                ? `${v.color} (sold out)`
+                : v.quantity <= 3
+                ? `${v.color} (${v.quantity} left)`
+                : v.color;
               return (
                 <button
                   type="button"
                   key={v.color}
                   disabled={out}
-                  className={`color-opt ${picked === v.color ? "on" : ""}`}
+                  className={`pd-swatch ${picked === v.color ? "on" : ""}`}
+                  style={bg ? { background: bg } : undefined}
+                  title={label}
+                  aria-label={label}
+                  aria-pressed={picked === v.color}
                   onClick={() => choose(v.color)}
                 >
-                  <ColorDot color={v.color} /> {v.color}
-                  {out
-                    ? " (sold out)"
-                    : v.quantity <= 3
-                    ? ` (${v.quantity} left)`
-                    : ""}
+                  {!bg && v.color.charAt(0).toUpperCase()}
                 </button>
               );
             })}
           </div>
+          {pickedVariant && pickedVariant.quantity <= 3 && (
+            <p className="pd-note">Only {pickedVariant.quantity} left</p>
+          )}
           {warn && <p className="error">Please choose a color first.</p>}
         </div>
       )}
 
-      <div className="cart-action">
+      <div className="pd-buy">
         {main}
-        {!isOwner && <HeartButton product={product} label />}
+        {!isOwner && (
+          <span className="pd-heart">
+            <HeartButton product={product} label />
+          </span>
+        )}
       </div>
     </div>
   );
